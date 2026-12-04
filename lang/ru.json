@@ -122,6 +122,15 @@
         "KeyPlaceholder": "Название",
         "ValuePlaceholder": "Значение"
       },
+      "Checklist": {
+        "Name": "Чек-лист",
+        "Description": "Список задач и подзадач с чекбоксами: отмеченные пункты тускнеют и зачёркиваются.",
+        "Title": "Чек-лист",
+        "Placeholder": "Задача",
+        "SubtaskPlaceholder": "Подзадача",
+        "SubtaskDonePlaceholder": "Выполненная подзадача",
+        "DonePlaceholder": "Выполненная задача"
+      },
       "Tags": {
         "Name": "Метки",
         "Description": "Ряд коротких меток.",
@@ -208,6 +217,7 @@
       "Caption": "Подпись",
       "CaptionPlaceholder": "Подпись",
       "Rows": "Строки",
+      "Items": "Пункты",
       "Tags": "Метки",
       "Stats": "Показатели",
       "Images": "Изображения",
@@ -384,6 +394,9 @@
       "Minimal": "Минимальный",
       "Arcane": "Тайный",
       "Bestiary": "Бестиарий"
+    },
+    "Checklist": {
+      "Toggle": "Отметить пункт списка"
     },
     "Location": {
       "Name": {

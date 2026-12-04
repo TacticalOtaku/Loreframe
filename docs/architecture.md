@@ -15,7 +15,7 @@ src/
                    (pure *-model.ts + thin window classes)
   integrations/    System adapter boundary, integration manager, NPC value mapping,
                    dnd5e adapter, drop flow
-  view/            View-mode enhancements (Wiki contents)
+  view/            View-mode enhancements (Wiki contents, checklists)
   foundry/         The only typed boundary to Foundry globals
   runtime.ts       Foundry-bound services shared by hooks, windows and the API
   api.ts           Public module API

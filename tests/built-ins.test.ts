@@ -23,6 +23,7 @@ const SPEC_BLOCKS = [
   "image-text",
   "hero-image",
   "key-value",
+  "checklist",
   "tags",
   "stats-row",
   "gallery",

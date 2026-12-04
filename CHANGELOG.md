@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.1
+
+### Added
+
+- **Checklist block template (`checklist`)**: a task list with nested subtasks and interactive checkboxes that dim and
+  cross out completed items. Supports Notion-style editor ergonomics (`Tab` / `Shift+Tab` to indent/promote subtasks,
+  `Enter` to promote an empty subtask or exit at the bottom of the list, `Backspace` at the start of a subtask to
+  promote it, `Alt+Up/Down` to reorder items, and clicking or `Ctrl+Enter` / `Cmd+Enter` to toggle) plus persistent
+  clicking in Journal View mode for page owners while keeping Foundry `@UUID` links intact.
+
 ## 0.3.0
 
 ### Fixed

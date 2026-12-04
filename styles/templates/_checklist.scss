@@ -1,0 +1,165 @@
+// Checklist block: Notion-inspired task & subtask list, interactive in both edit and view modes.
+
+.loreframe-checklist {
+  padding: var(--lf-space-3) var(--lf-space-4);
+  border: var(--lf-divider) solid var(--lf-border);
+  border-radius: var(--lf-radius-md);
+  background: var(--lf-surface);
+}
+
+.loreframe-checklist__title.loreframe-checklist__title {
+  margin: 0 0 var(--lf-space-2);
+  padding: 0;
+  border: none;
+  font-family: var(--lf-font-body);
+  font-size: var(--lf-text-meta);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: var(--lf-tracking-meta);
+  text-transform: uppercase;
+  color: var(--lf-text-muted);
+}
+
+.loreframe-checklist__list.loreframe-checklist__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin: 0.3rem 0 0.1rem;
+    padding: 0;
+    padding-inline-start: 0.9rem;
+    border-inline-start: var(--lf-divider) solid var(--lf-border);
+    list-style: none;
+
+    > li > p {
+      font-size: 0.95em;
+    }
+  }
+
+  > li,
+  ul > li {
+    position: relative;
+    margin: 0;
+    padding-block: 1px;
+    padding-inline-start: 1.65rem;
+    list-style: none;
+
+    > p {
+      margin: 0;
+      transition:
+        color var(--lf-duration) ease,
+        opacity var(--lf-duration) ease;
+    }
+
+    // Editor & preview mode: CSS draws the checkbox in the left gutter.
+    &:not(:has(> .loreframe-checklist__toggle))::before {
+      content: "";
+      position: absolute;
+      inset-block-start: 0.24em;
+      inset-inline-start: 0.05rem;
+      box-sizing: border-box;
+      inline-size: 1.02rem;
+      block-size: 1.02rem;
+      border: 1.5px solid var(--lf-border-strong);
+      border-radius: 3px;
+      background: transparent;
+      transition:
+        background-color var(--lf-duration) ease,
+        border-color var(--lf-duration) ease;
+    }
+
+    &[data-loreframe-checked="true"]:not(:has(> .loreframe-checklist__toggle))::before {
+      border-color: var(--lf-accent);
+      background: var(--lf-accent);
+    }
+
+    &[data-loreframe-checked="true"]:not(:has(> .loreframe-checklist__toggle))::after {
+      content: "";
+      position: absolute;
+      inset-block-start: 0.39em;
+      inset-inline-start: 0.41rem;
+      inline-size: 0.31rem;
+      block-size: 0.58rem;
+      border: solid var(--lf-accent-contrast);
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+
+    &[data-loreframe-checked="true"] > p {
+      color: var(--lf-text-muted);
+      opacity: 0.38;
+      text-decoration: line-through;
+      text-decoration-thickness: 1.5px;
+      text-decoration-color: currentcolor;
+    }
+  }
+}
+
+// Pointer hint and hover state in ProseMirror edit mode.
+.ProseMirror .loreframe-checklist__list {
+  > li::before,
+  ul > li::before {
+    cursor: pointer;
+  }
+
+  > li:hover::before,
+  ul > li:hover::before {
+    border-color: var(--lf-accent);
+  }
+}
+
+// View mode: accessible button positioned over the checkbox gutter.
+.loreframe-checklist__toggle.loreframe-checklist__toggle {
+  position: absolute;
+  inset-block-start: 0.24em;
+  inset-inline-start: 0.05rem;
+  display: grid;
+  place-items: center;
+  width: 1.02rem;
+  min-width: 0;
+  height: 1.02rem;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 1.5px solid var(--lf-border-strong);
+  border-radius: 3px;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+  transition:
+    background-color var(--lf-duration) ease,
+    border-color var(--lf-duration) ease;
+
+  &:hover {
+    border-color: var(--lf-accent);
+    background: var(--lf-accent-soft);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--lf-focus-ring);
+  }
+
+  &[aria-checked="true"] {
+    border-color: var(--lf-accent);
+    background: var(--lf-accent);
+
+    &::after {
+      content: "";
+      display: block;
+      inline-size: 0.31rem;
+      block-size: 0.58rem;
+      margin-block-end: 0.1rem;
+      border: solid var(--lf-accent-contrast);
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+  }
+}

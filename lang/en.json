@@ -122,6 +122,15 @@
         "KeyPlaceholder": "Label",
         "ValuePlaceholder": "Value"
       },
+      "Checklist": {
+        "Name": "Checklist",
+        "Description": "A list with checkboxes and subtasks that dims and crosses out completed items.",
+        "Title": "Checklist",
+        "Placeholder": "Task",
+        "SubtaskPlaceholder": "Subtask",
+        "SubtaskDonePlaceholder": "Completed subtask",
+        "DonePlaceholder": "Completed task"
+      },
       "Tags": {
         "Name": "Tags",
         "Description": "A row of short labels.",
@@ -208,6 +217,7 @@
       "Caption": "Caption",
       "CaptionPlaceholder": "Caption",
       "Rows": "Rows",
+      "Items": "Items",
       "Tags": "Tags",
       "Stats": "Stats",
       "Images": "Images",
@@ -384,6 +394,9 @@
       "Minimal": "Minimal",
       "Arcane": "Arcane",
       "Bestiary": "Bestiary"
+    },
+    "Checklist": {
+      "Toggle": "Toggle checklist item"
     },
     "Location": {
       "Name": {

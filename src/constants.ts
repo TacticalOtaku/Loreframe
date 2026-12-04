@@ -24,4 +24,6 @@ export const DATA_ATTR = {
   optionPrefix: "data-loreframe-opt-",
   /** Empty contents box that view mode fills from an article's headings. */
   contents: "data-loreframe-contents",
+  /** Checked state of a checklist item (`"true"` when completed). */
+  checked: "data-loreframe-checked",
 } as const;

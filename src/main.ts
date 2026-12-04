@@ -7,6 +7,7 @@ import { newInstanceId } from "./core/instance-id";
 import { registerSettings } from "./core/settings";
 import { buildBlockIntegrityPlugin } from "./editor/block-integrity-plugin";
 import { buildBlockToolbarPlugin } from "./editor/block-toolbar";
+import { buildChecklistPlugin } from "./editor/checklist-plugin";
 import { buildDocumentDropPlugin, prependPlugin } from "./editor/document-drop";
 import { isChatEditor } from "./editor/editor-kind";
 import { buildEditorTrackerPlugin } from "./editor/editor-tracker";
@@ -15,6 +16,7 @@ import { createDnd5eAdapter } from "./integrations/dnd5e/dnd5e-adapter";
 import { createRuntime, type LoreframeRuntime } from "./runtime";
 import { logger } from "./utils/logger";
 import { enhanceArticleContents } from "./view/article-contents";
+import { enhanceChecklists, toggleChecklistItemInHtml } from "./view/checklist";
 
 let runtime: LoreframeRuntime;
 let api: LoreframeApi;
@@ -85,6 +87,10 @@ Hooks.once("init", () => {
       Plugin: ProseMirror.state.Plugin,
       newInstanceId,
     });
+    plugins.loreframeChecklist = buildChecklistPlugin({
+      Plugin: ProseMirror.state.Plugin,
+      pm: ProseMirror.state,
+    });
     plugins.loreframeEditorTracker = buildEditorTrackerPlugin({
       Plugin: ProseMirror.state.Plugin,
       tracker: runtime.tracker,
@@ -111,12 +117,22 @@ Hooks.once("init", () => {
   });
 
   // client/applications/api/application.mjs: render hooks run after _onRender for every parent class.
-  Hooks.on("renderJournalEntryPageSheet", (app: { isView?: boolean }, element: HTMLElement) => {
+  Hooks.on("renderJournalEntryPageSheet", (app: JournalPageSheetLike, element: HTMLElement) => {
     if (!app.isView) return;
+    const localize = (key: string) => game.i18n.localize(key);
     try {
-      enhanceArticleContents(element, (key) => game.i18n.localize(key));
+      enhanceArticleContents(element, localize);
     } catch (error) {
       logger.error("Could not build article contents", error);
+    }
+    try {
+      enhanceChecklists(element, {
+        localize,
+        onToggle: (instanceId, itemIndex, checked) =>
+          persistChecklistToggle(app, instanceId, itemIndex, checked),
+      });
+    } catch (error) {
+      logger.error("Could not enhance checklists", error);
     }
   });
 });
@@ -130,3 +146,44 @@ Hooks.once("ready", () => {
   Hooks.callAll("loreframeReady", api);
   logger.debug(`Ready with ${runtime.core.templates.list().length} templates`);
 });
+
+interface JournalPageSheetLike {
+  isView?: boolean;
+  isEditable?: boolean;
+  document?: {
+    text?: { content?: unknown };
+    update?(data: Record<string, unknown>): Promise<unknown>;
+    testUserPermission?(user: unknown, permission: "OWNER"): boolean;
+  };
+}
+
+async function persistChecklistToggle(
+  app: JournalPageSheetLike,
+  instanceId: string,
+  itemIndex: number,
+  checked: boolean,
+): Promise<boolean> {
+  const page = app.document;
+  const content = page?.text?.content;
+  if (
+    app.isEditable === false ||
+    typeof content !== "string" ||
+    typeof page?.update !== "function" ||
+    page.testUserPermission?.(game.user, "OWNER") !== true
+  ) {
+    return true;
+  }
+
+  const nextHtml = toggleChecklistItemInHtml(content, instanceId, itemIndex, checked);
+  if (nextHtml === null) return false;
+  if (nextHtml === content) return true;
+
+  try {
+    await page.update({ "text.content": nextHtml });
+    return true;
+  } catch (error) {
+    logger.error(`Could not save checklist item in "${instanceId}"`, error);
+    ui.notifications.error("LOREFRAME.Error.UpdateFailed", { localize: true });
+    return false;
+  }
+}

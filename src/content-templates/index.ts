@@ -9,6 +9,7 @@ import {
   secretDefinition,
   warningDefinition,
 } from "./basic/callout";
+import { CHECKLIST_RENDERER, checklistDefinition, checklistRenderer } from "./basic/checklist";
 import {
   KEY_VALUE_RENDERER,
   keyValueDefinition,
@@ -66,6 +67,7 @@ export const BUILT_IN_RENDERERS: readonly [string, TemplateRendererFn][] = [
   [MEDIA_RENDERER, mediaRenderer],
   [HERO_IMAGE_RENDERER, heroImageRenderer],
   [KEY_VALUE_RENDERER, keyValueRenderer],
+  [CHECKLIST_RENDERER, checklistRenderer],
   [TAGS_RENDERER, tagsRenderer],
   [STATS_RENDERER, statsRenderer],
   [GALLERY_RENDERER, galleryRenderer],
@@ -92,6 +94,7 @@ export const BUILT_IN_TEMPLATES: LoreframeTemplateDefinition[] = [
   imageTextDefinition,
   heroImageDefinition,
   keyValueDefinition,
+  checklistDefinition,
   tagsDefinition,
   statsRowDefinition,
   galleryDefinition,

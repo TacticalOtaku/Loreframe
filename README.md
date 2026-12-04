@@ -48,12 +48,12 @@ Loreframe extends the standard **Foundry VTT 14** ProseMirror Journal editor ins
 
 ## Built-in Library
 
-Loreframe ships with **29 built-in templates** and **4 visual presets** (`Editorial`, `Minimal`, `Arcane`, `Bestiary`), excluded automatically from chat editors so only Journal pages receive Loreframe tools.
+Loreframe ships with **30 built-in templates** and **4 visual presets** (`Editorial`, `Minimal`, `Arcane`, `Bestiary`), excluded automatically from chat editors so only Journal pages receive Loreframe tools.
 
 | Category              | Templates                                                                                                                         |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | **Blocks & Callouts** | Heading, Subtitle, Divider, Quote, Read Aloud, Note, Warning, Lore, GM Note, Secret                                               |
-| **Media & Data**      | Image + Text, Hero Image, Key/Value List, Tags, Stats Row                                                                         |
+| **Media & Data**      | Image + Text, Hero Image, Key/Value List, Checklist, Tags, Stats Row                                                              |
 | **Galleries**         | Gallery _(Uniform, Portrait, Landscape, Feature + Grid, and Captioned modes)_                                                     |
 | **Layouts**           | Two Columns, Columns 33/66, Columns 66/33, Three Columns, Sidebar Left, Sidebar Right, Hero + Content, Media + Content, Card Grid |
 | **Characters**        | NPC Card, NPC Dossier _(presets: Editorial, Minimal, Arcane, Bestiary)_                                                           |
@@ -85,6 +85,7 @@ Clicking inside any block reveals a compact floating toolbar with **Edit**, **Du
 
 - **Rich text stays safe:** All prose fields and nested slots are edited directly inside ProseMirror. Reapplying settings in the inspector grafts your existing rich text and nested blocks back in without losing formatting.
 - **Section toggles:** Hiding an optional section that already contains your writing asks for confirmation first; cancelling leaves the inspector open and your text intact.
+- **Checklists:** Click any task or subtask checkbox in Edit or View mode (or press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> / <kbd>Cmd</kbd>+<kbd>Enter</kbd> while editing) to dim and cross it out; View-mode changes save automatically for page owners. In the editor, <kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd> (and <kbd>Backspace</kbd> at the start of a subtask) indent or promote subtasks, <kbd>Enter</kbd> on an empty trailing item exits the checklist, and <kbd>Alt</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd> reorders items.
 - **Version safety:** Blocks whose version differs from their registered template, as well as unknown templates, are kept read-only and never overwritten.
 
 ### My Templates
@@ -173,12 +174,12 @@ Hooks.once("loreframeRegisterTemplates", (api) => {
 Templates are strictly **declarative data** — custom executable renderers cannot be registered through the public API. Every tree passes through `serializeTree` (strict tag/attribute allow-list, HTML escaping, and safe URL filtering).
 
 <details>
-<summary><strong>Built-in renderers (17) and stored DOM attributes</strong></summary>
+<summary><strong>Built-in renderers (18) and stored DOM attributes</strong></summary>
 
 **Built-in renderers:**
 
 - Text & callouts: `heading`, `subtitle`, `divider`, `quote`, `callout` (`rendererOptions.tone`: `note`, `lore`, `warning`, `read-aloud`, `gm-note`, `secret`)
-- Media & data: `media`, `hero-image`, `key-value`, `tags`, `stats-row`, `gallery`
+- Media & data: `media`, `hero-image`, `key-value`, `checklist`, `tags`, `stats-row`, `gallery`
 - Layouts: `columns` (`rendererOptions.pattern`: `halves`, `narrow-wide`, `wide-narrow`, `thirds`, `sidebar-left`, `sidebar-right`), `hero-content`, `card-grid`
 - Structures: `npc` (`rendererOptions.variant`: `card`, `dossier`), `location`, `wiki-article`
 

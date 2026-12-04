@@ -38,6 +38,16 @@ export function withHtmlAttribute(node: PMNode, name: string, value: string): Re
   return { ...node.attrs, _preserve: { ...base, [name]: value } };
 }
 
+/** Node attrs with one HTML attribute removed from `_preserve`, for `tr.setNodeMarkup`. */
+export function withoutHtmlAttribute(node: PMNode, name: string): Record<string, unknown> {
+  const preserved: unknown = node.attrs._preserve;
+  if (typeof preserved !== "object" || preserved === null) return node.attrs;
+  const next = Object.fromEntries(
+    Object.entries(preserved as Record<string, unknown>).filter(([k]) => k !== name),
+  );
+  return { ...node.attrs, _preserve: next };
+}
+
 /** Foundry's secret node (common/prosemirror/schema/secret-node.mjs). */
 export function isFoundrySecret(node: PMNode): boolean {
   return node.type.name === "secret";
