@@ -5,7 +5,7 @@ import type {
   TemplateEditorState,
   UserTemplateValues,
 } from "../../core/template-catalog";
-import { buildInspectorModel, readInspectorForm, readPresetForm } from "../block-inspector/inspector-model";
+import { buildInspectorModel, readInspectorForm, readPresetForm } from "../../core/inspector-model";
 
 const TEMPLATE_DIR = `modules/${MODULE_ID}/templates/applications`;
 const SECTIONS_PARTIAL = `${TEMPLATE_DIR}/inspector-sections.hbs`;

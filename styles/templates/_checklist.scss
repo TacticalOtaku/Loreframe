@@ -137,9 +137,13 @@
     background-color var(--lf-duration) ease,
     border-color var(--lf-duration) ease;
 
-  &:hover {
+  &:hover:not(:disabled) {
     border-color: var(--lf-accent);
     background: var(--lf-accent-soft);
+  }
+
+  &:disabled {
+    cursor: default;
   }
 
   &:focus-visible {

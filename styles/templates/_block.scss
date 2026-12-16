@@ -16,8 +16,8 @@
 }
 
 // Image fields still showing the module placeholder: editable in the editor (and previewed in the library),
-// hidden everywhere else so readers never see placeholder art.
-[data-loreframe-field]:has(> img[src$="assets/placeholders/image.svg"]):not(
+// hidden everywhere else so readers never see placeholder art — except Recipe, which displays a themed card stub.
+[data-loreframe-field]:not(.loreframe-recipe__image):has(> img[src$="assets/placeholders/image.svg"]):not(
     :is(.ProseMirror, .loreframe-library__canvas) *
   ) {
   display: none;

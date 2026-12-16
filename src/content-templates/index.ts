@@ -33,6 +33,7 @@ import {
   mediaRenderer,
 } from "./basic/media-blocks";
 import { GALLERY_RENDERER, galleryDefinition, galleryRenderer } from "./gallery/gallery";
+import { RECIPE_RENDERER, recipeDefinition, recipeRenderer } from "./campaign/recipe";
 import { LOCATION_RENDERER, locationDefinition, locationRenderer } from "./location/location";
 import { WIKI_RENDERER, wikiDefinition, wikiRenderer } from "./wiki/wiki";
 import { NPC_RENDERER, npcCardDefinition, npcDossierDefinition, npcRenderer } from "./npc/npc";
@@ -77,6 +78,7 @@ export const BUILT_IN_RENDERERS: readonly [string, TemplateRendererFn][] = [
   [NPC_RENDERER, npcRenderer],
   [LOCATION_RENDERER, locationRenderer],
   [WIKI_RENDERER, wikiRenderer],
+  [RECIPE_RENDERER, recipeRenderer],
 ];
 
 /** Built-in templates in the order spec §17 lists them; menus and the library follow this order. */
@@ -106,4 +108,5 @@ export const BUILT_IN_TEMPLATES: LoreframeTemplateDefinition[] = [
   npcDossierDefinition,
   locationDefinition,
   wikiDefinition,
+  recipeDefinition,
 ];

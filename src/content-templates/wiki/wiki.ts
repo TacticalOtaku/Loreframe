@@ -1,4 +1,3 @@
-import { formatLink } from "../../core/links";
 import type {
   LinkItem,
   LoreframeTemplateDefinition,
@@ -9,7 +8,7 @@ import type {
   TreeElement,
 } from "../../types";
 import { DATA_ATTR } from "../../constants";
-import { cell, imageField, labelHeading, paragraphs, selectOption, text } from "../shared";
+import { cell, imageField, labelHeading, linkList, paragraphs, selectOption, text } from "../shared";
 
 export const WIKI_RENDERER = "wiki-article";
 export const INFOBOX_PLACEMENTS = ["right", "left", "full", "hidden"];
@@ -129,22 +128,7 @@ function related(values: TemplateValues, localize: Localize): TreeElement[] {
     {
       tag: "div",
       classes: ["loreframe-wiki__related"],
-      children: [
-        label("related", localize),
-        {
-          tag: "ul",
-          classes: ["loreframe-links", "loreframe-links--inline"],
-          field: "related",
-          children: items.map((item) => ({
-            tag: "li",
-            classes: ["loreframe-links__item"],
-            children: [
-              { tag: "p", classes: ["loreframe-links__link"], children: [formatLink(item)] },
-              ...(item.note ? [{ tag: "p", classes: ["loreframe-links__note"], children: [item.note] }] : []),
-            ],
-          })),
-        },
-      ],
+      children: [label("related", localize), linkList("related", items, ["loreframe-links--inline"])],
     },
   ];
 }

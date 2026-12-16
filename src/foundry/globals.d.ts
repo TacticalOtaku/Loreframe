@@ -1,8 +1,8 @@
 /**
- * Minimal ambient typings for the Foundry VTT 14.367 APIs Loreframe uses.
+ * Minimal ambient typings for the Foundry VTT 14.371 APIs Loreframe uses.
  *
  * Community typings do not cover v14, so this file is the single typed boundary to Foundry.
- * Every declaration here was checked against D:/Foundry/.../resources/app (build 367).
+ * Every declaration here was checked against Foundry Virtual Tabletop.app/Contents/Resources/app (build 371).
  * Keep it narrow: add only what the module actually calls.
  */
 import type { Node as PMNode } from "prosemirror-model";
@@ -58,7 +58,20 @@ declare global {
   const Hooks: {
     on(hook: string, fn: (...args: never[]) => unknown): number;
     once(hook: string, fn: (...args: never[]) => unknown): number;
+    off(hook: string, id: number): void;
     callAll(hook: string, ...args: unknown[]): boolean;
+  };
+
+  /* ------------------------------------ CONFIG ------------------------------------ */
+
+  const CONFIG: {
+    DND5E?: {
+      itemRarity?: Record<string, string>;
+      currencies?: Record<string, { label?: string; abbreviation?: string }>;
+    };
+    Item?: { typeLabels?: Record<string, string> };
+    Folder?: { sidebarIcon?: string };
+    [documentName: string]: { sidebarIcon?: string } | unknown;
   };
 
   /* ------------------------------------ game ------------------------------------ */
@@ -74,7 +87,57 @@ declare global {
     onChange?: (value: never) => void;
   }
 
+  interface FoundryFolderLike {
+    readonly id: string;
+    readonly uuid: string;
+    readonly name: string;
+    readonly type: string;
+    readonly sort: number;
+    readonly pack?: string | null;
+    readonly color?: { css?: string } | null;
+    readonly folder?: FoundryFolderLike | null;
+    readonly children: readonly { folder: FoundryFolderLike }[];
+    readonly contents: readonly FoundryDocumentLike[];
+    getSubfolders?(recursive?: boolean): readonly FoundryFolderLike[];
+  }
+
+  interface FoundryJournalPageLike {
+    readonly id: string;
+    readonly uuid: string;
+    readonly name: string;
+    readonly type: string;
+    readonly sort: number;
+    readonly text?: { content?: unknown };
+    testUserPermission?(user: unknown, level: string): boolean;
+    update?(data: Record<string, unknown>): Promise<unknown>;
+  }
+
+  interface FoundryDocumentLike {
+    readonly id?: string;
+    readonly uuid: string;
+    readonly name?: string;
+    readonly img?: string;
+    readonly documentName?: string;
+    readonly type?: string;
+    readonly sort?: number;
+    readonly pack?: string | null;
+    readonly parent?: FoundryDocumentLike | null;
+    readonly folder?: { id?: string; uuid?: string } | null;
+    readonly pages?: {
+      readonly contents?: readonly FoundryJournalPageLike[];
+      values?(): IterableIterator<FoundryJournalPageLike>;
+      get?(id: string): FoundryJournalPageLike | undefined;
+    };
+    readonly sheet?: {
+      readonly rendered?: boolean;
+      render?(options?: ApplicationV2RenderOptions | boolean): Promise<unknown>;
+      bringToFront?(): void;
+    };
+    testUserPermission?(user: unknown, level: string): boolean;
+  }
+
   const game: {
+    world?: { id: string };
     settings: {
       register(namespace: string, key: string, data: SettingRegistration): void;
       get(namespace: string, key: string): unknown;
@@ -84,7 +147,10 @@ declare global {
       get(id: string): { id: string; active: boolean; version: string; api?: unknown } | undefined;
     };
     system: { id: string };
-    user: { name: string; isGM: boolean };
+    user: { id: string; name: string; isGM: boolean };
+    journal?: { get(id: string): FoundryDocumentLike | undefined };
+    folders?: { get(id: string): FoundryFolderLike | undefined };
+    collections?: { get(name: string): { documentName?: string; sidebarIcon?: string } | undefined };
     /** client/helpers/interaction/tooltip-manager.mjs */
     tooltip: { element: HTMLElement | null; deactivate(): void };
     i18n: {
@@ -102,6 +168,7 @@ declare global {
       warn(message: string, options?: { localize?: boolean }): unknown;
       info(message: string, options?: { localize?: boolean; format?: Record<string, string> }): unknown;
     };
+    sidebar?: { element?: HTMLElement };
   };
 
   /* ---------------------------------- foundry.* ---------------------------------- */
@@ -113,6 +180,8 @@ declare global {
     window?: {
       title?: string;
       icon?: string;
+      frame?: boolean;
+      positioned?: boolean;
       resizable?: boolean;
       minimizable?: boolean;
       contentClasses?: string[];
@@ -138,6 +207,7 @@ declare global {
     force?: boolean;
     /** HandlebarsApplicationMixin: re-render only these parts. */
     parts?: string[];
+    pageId?: string;
     position?: { left?: number; top?: number; width?: number; height?: number };
   }
 
@@ -172,9 +242,8 @@ declare global {
     utils: {
       randomID(length?: number): string;
       /** client/utils/helpers.mjs */
-      fromUuid(
-        uuid: string,
-      ): Promise<{ name?: string; testUserPermission?(user: unknown, level: string): boolean } | null>;
+      fromUuid(uuid: string): Promise<FoundryDocumentLike | null>;
+      fromUuidSync?(uuid: string): (FoundryDocumentLike | FoundryFolderLike) | null;
       saveDataToFile(data: string, type: string, filename: string): void;
       readTextFromFile(file: File): Promise<string>;
     };
@@ -188,10 +257,23 @@ declare global {
               data: { type: string; uuid: string },
               options?: { relativeTo?: unknown; label?: string },
             ): Promise<string | null>;
+            enrichHTML(
+              content: string,
+              options?: { relativeTo?: unknown; secrets?: boolean },
+            ): Promise<string>;
           };
         };
         /** client/applications/ux/form-data-extended.mjs */
         FormDataExtended: new (form: HTMLFormElement) => { object: Record<string, unknown> };
+        /** client/applications/ux/drag-drop.mjs */
+        DragDrop?: {
+          implementation: new (config: {
+            dragSelector?: string | null;
+            dropSelector?: string | null;
+            permissions?: Record<string, (selector: string) => boolean>;
+            callbacks?: Record<string, (event: DragEvent) => void>;
+          }) => { bind(html: HTMLElement): unknown };
+        };
       };
       apps: {
         /** client/applications/apps/file-picker.mjs */

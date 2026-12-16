@@ -3,6 +3,8 @@ import { newInstanceId } from "./core/instance-id";
 import { createCore, type LoreframeCore } from "./core/loreframe-core";
 import { getSetting } from "./core/settings";
 import { TemplateCatalog, type PreferenceKey } from "./core/template-catalog";
+import { createDockService, type DockService } from "./dock/dock-service";
+import { createFoundryDockPort } from "./dock/foundry-adapter";
 import { createBlockLifecycle, type BlockLifecycle } from "./editor/block-document";
 import { EditorTracker } from "./editor/editor-tracker";
 import { createTemplateInserter, type TemplateInserter } from "./editor/insert";
@@ -10,9 +12,12 @@ import {
   createDocumentDropHandler,
   type DocumentDropHandler,
   type DropChoice,
+  type ItemDropChoice,
 } from "./integrations/document-drop-flow";
 import { IntegrationManager } from "./integrations/integration-manager";
 import { escapeHtml } from "./utils/html";
+import { logger } from "./utils/logger";
+import { canEditChecklistPage, queueChecklistToggle } from "./view/checklist";
 
 /** Foundry-bound services shared by hooks, the editor menu, the library window and the API. */
 export interface LoreframeRuntime {
@@ -23,12 +28,19 @@ export interface LoreframeRuntime {
   readonly inserter: TemplateInserter;
   readonly blocks: BlockLifecycle;
   readonly dropHandler: DocumentDropHandler;
+  readonly dock: DockService;
 }
 
 const DROP_CHOICES: { value: DropChoice; label: string }[] = [
   { value: "link", label: "LOREFRAME.Integration.InsertAs.Link" },
   { value: "npc-card", label: "LOREFRAME.Template.NpcCard.Name" },
   { value: "npc-dossier", label: "LOREFRAME.Template.NpcDossier.Name" },
+];
+
+const ITEM_DROP_CHOICES: { value: ItemDropChoice; label: string }[] = [
+  { value: "link", label: "LOREFRAME.Integration.InsertAs.Link" },
+  { value: "image-text", label: "LOREFRAME.Integration.InsertAs.ItemCard" },
+  { value: "recipe", label: "LOREFRAME.Template.Recipe.Name" },
 ];
 
 export function createRuntime(): LoreframeRuntime {
@@ -103,7 +115,10 @@ export function createRuntime(): LoreframeRuntime {
           game.user,
           "OBSERVER",
         ) === true,
-      chooseInsertion: (name, defaultChoice) => promptDropChoice(name, defaultChoice, localize, format),
+      chooseInsertion: (name, defaultChoice) =>
+        promptDropChoice(name, DROP_CHOICES, defaultChoice, "fa-solid fa-user-plus", localize, format),
+      chooseItemInsertion: (name, defaultChoice) =>
+        promptDropChoice(name, ITEM_DROP_CHOICES, defaultChoice, "fa-solid fa-suitcase", localize, format),
       buildContentLink: async ({ type, uuid, relativeTo, label }) =>
         foundry.applications.ux.TextEditor.implementation.getContentLink(
           { type, uuid },
@@ -115,26 +130,47 @@ export function createRuntime(): LoreframeRuntime {
     },
   });
 
-  return { core, catalog, tracker, integrations, inserter, blocks, dropHandler };
+  const dock = createDockService({
+    storage: {
+      read: () => getSetting(SETTINGS.bookmarks),
+      write: (next) => game.settings.set(MODULE_ID, SETTINGS.bookmarks, next),
+    },
+    foundry: createFoundryDockPort({
+      localize,
+      newId: newInstanceId,
+      canEditPage: (page) => canEditChecklistPage(page, game.user),
+      togglePageChecklist: (page, instanceId, itemIndex, checked) =>
+        queueChecklistToggle(page, game.user, instanceId, itemIndex, checked, (error) => {
+          logger.error(`Could not save checklist item in "${instanceId}"`, error);
+          ui.notifications.error("LOREFRAME.Error.UpdateFailed", { localize: true });
+        }),
+    }),
+  });
+
+  return { core, catalog, tracker, integrations, inserter, blocks, dropHandler, dock };
 }
 
-async function promptDropChoice(
+async function promptDropChoice<T extends string>(
   name: string,
-  defaultChoice: DropChoice,
+  choices: readonly { value: T; label: string }[],
+  defaultChoice: T,
+  icon: string,
   localize: (key: string) => string,
   format: (key: string, data: Record<string, string>) => string,
-): Promise<DropChoice | null> {
-  const options = DROP_CHOICES.map(
-    ({ value, label }) => `
+): Promise<T | null> {
+  const options = choices
+    .map(
+      ({ value, label }) => `
       <label class="loreframe-insert-as__option">
         <input type="radio" name="loreframeInsertAs" value="${value}" ${value === defaultChoice ? "checked" : ""}>
         <span>${escapeHtml(localize(label))}</span>
       </label>`,
-  ).join("");
+    )
+    .join("");
   const result = await foundry.applications.api.DialogV2.wait({
     window: {
       title: localize("LOREFRAME.Integration.InsertAs.Title"),
-      icon: "fa-solid fa-user-plus",
+      icon,
     },
     classes: ["loreframe", "loreframe-insert-as"],
     content: `
@@ -159,6 +195,5 @@ async function promptDropChoice(
       { action: "cancel", label: localize("COMMON.Cancel"), icon: "fa-solid fa-xmark" },
     ],
   });
-  if (result === "link" || result === "npc-card" || result === "npc-dossier") return result;
-  return null;
+  return typeof result === "string" && choices.some((c) => c.value === result) ? (result as T) : null;
 }

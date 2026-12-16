@@ -1,0 +1,659 @@
+// Left-edge sliding translucent bookmark dock & RPG quest tracker.
+
+.loreframe-dock {
+  --lf-dock-width: min(22.5rem, calc(100vw - 2.75rem));
+  --lf-dock-handle: 1.85rem;
+
+  position: fixed;
+  inset-block-start: 50%;
+  inset-inline-start: 0;
+  z-index: 65;
+  display: flex;
+  align-items: center;
+  max-block-size: min(82vh, 48rem);
+  pointer-events: none;
+  transform: translate3d(calc(-1 * var(--lf-dock-width)), -50%, 0);
+  transition: transform 190ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  &[data-expanded="true"],
+  &[data-pinned-open="true"],
+  &:focus-within {
+    transform: translate3d(0, -50%, 0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.loreframe-dock__handle.loreframe-dock__handle {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--lf-space-1);
+  inline-size: var(--lf-dock-handle);
+  min-inline-size: var(--lf-dock-handle);
+  min-block-size: 5rem;
+  margin: 0;
+  padding: var(--lf-space-2) 0;
+  border: var(--lf-divider) solid var(--lf-border-strong);
+  border-inline-start: none;
+  border-radius: 0 var(--lf-radius-md) var(--lf-radius-md) 0;
+  background: color-mix(in srgb, var(--lf-background) 72%, transparent);
+  backdrop-filter: blur(8px);
+  box-shadow: var(--lf-shadow-md);
+  color: var(--lf-text);
+  font-size: var(--lf-text-body);
+  opacity: 0.48;
+  cursor: pointer;
+  transition:
+    opacity var(--lf-duration) ease,
+    background-color var(--lf-duration) ease,
+    border-color var(--lf-duration) ease;
+
+  .loreframe-dock[data-expanded="true"] &,
+  .loreframe-dock[data-pinned-open="true"] &,
+  &:hover,
+  &:focus-visible {
+    opacity: 0.96;
+    border-color: var(--lf-accent);
+    background: color-mix(in srgb, var(--lf-background) 92%, transparent);
+  }
+}
+
+.loreframe-dock__handle-count {
+  min-inline-size: 1.15rem;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: var(--lf-accent);
+  color: var(--lf-accent-contrast);
+  font-size: 0.68rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.loreframe-dock__drawer {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  inline-size: var(--lf-dock-width);
+  max-block-size: min(82vh, 48rem);
+  overflow: hidden;
+  border: var(--lf-divider) solid var(--lf-border-strong);
+  border-inline-start: none;
+  border-radius: 0 var(--lf-radius-md) var(--lf-radius-md) 0;
+  background: color-mix(in srgb, var(--lf-background) 88%, transparent);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--lf-shadow-md);
+}
+
+.loreframe-dock__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lf-space-2);
+  padding: var(--lf-space-2) var(--lf-space-3);
+  border-block-end: var(--lf-divider) solid var(--lf-border);
+  background: var(--lf-surface);
+}
+
+.loreframe-dock__heading {
+  display: flex;
+  align-items: center;
+  gap: var(--lf-space-2);
+  min-inline-size: 0;
+
+  > i {
+    color: var(--lf-accent);
+  }
+}
+
+.loreframe-dock__title.loreframe-dock__title {
+  margin: 0;
+  padding: 0;
+  border: none;
+  font-family: var(--lf-font-display);
+  font-size: var(--lf-text-heading);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.loreframe-dock__badge,
+.loreframe-dock__count {
+  padding: 0 0.4em;
+  border-radius: 999px;
+  background: var(--lf-surface-raised);
+  border: var(--lf-divider) solid var(--lf-border);
+  color: var(--lf-text-muted);
+  font-size: 0.7rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.loreframe-dock__controls {
+  display: flex;
+  align-items: center;
+  gap: var(--lf-space-1);
+}
+
+.loreframe-dock__sort.loreframe-dock__sort {
+  max-inline-size: 7.5rem;
+  block-size: 1.75rem;
+  padding-inline: var(--lf-space-1);
+  font-size: var(--lf-text-meta);
+}
+
+.loreframe-dock__icon-btn.loreframe-dock__icon-btn {
+  display: grid;
+  place-items: center;
+  inline-size: 1.75rem;
+  min-inline-size: 0;
+  block-size: 1.75rem;
+  min-block-size: 0;
+  margin: 0;
+  padding: 0;
+  border: var(--lf-divider) solid transparent;
+  border-radius: var(--lf-radius-sm);
+  background: none;
+  color: var(--lf-text-muted);
+  cursor: pointer;
+
+  &:hover,
+  &[aria-pressed="true"] {
+    border-color: var(--lf-border);
+    background: var(--lf-surface-raised);
+    color: var(--lf-accent);
+  }
+
+  &[aria-pressed="true"] {
+    border-color: var(--lf-accent);
+    background: var(--lf-accent-soft);
+  }
+}
+
+.loreframe-dock__body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: var(--lf-space-2);
+  transition: background-color var(--lf-duration) ease;
+
+  &[data-drop-state="over"] {
+    background: var(--lf-accent-soft);
+  }
+}
+
+.loreframe-dock__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--lf-space-2);
+  padding: var(--lf-space-5) var(--lf-space-3);
+  border: var(--lf-divider) dashed var(--lf-border-strong);
+  border-radius: var(--lf-radius-sm);
+  text-align: center;
+
+  > i {
+    color: var(--lf-text-muted);
+    font-size: 1.5rem;
+  }
+}
+
+.loreframe-dock__empty-title {
+  margin: 0;
+  font-weight: 600;
+}
+
+.loreframe-dock__empty-hint {
+  margin: 0;
+  color: var(--lf-text-muted);
+  font-size: var(--lf-text-meta);
+}
+
+.loreframe-dock__list,
+.loreframe-dock__stack-items,
+.loreframe-dock__subfolders,
+.loreframe-dock__folder-items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lf-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.loreframe-dock__entry {
+  border: var(--lf-divider) solid var(--lf-border);
+  border-radius: var(--lf-radius-sm);
+  background: var(--lf-surface);
+  transition:
+    border-color var(--lf-duration) ease,
+    background-color var(--lf-duration) ease;
+
+  &[data-drop-state="over"] {
+    border-color: var(--lf-accent);
+    background: var(--lf-accent-soft);
+  }
+
+  &[data-drop-state="before"] {
+    border-block-start: 2px solid var(--lf-accent);
+  }
+
+  &[data-drop-state="after"] {
+    border-block-end: 2px solid var(--lf-accent);
+  }
+
+  &[data-status="unavailable"] {
+    opacity: 0.72;
+  }
+}
+
+// Stacks get a subtle layered-cards edge beneath them.
+.loreframe-dock__stack {
+  box-shadow:
+    0 2px 0 -1px var(--lf-background),
+    0 2px 0 0 var(--lf-border-strong),
+    0 4px 0 -1px var(--lf-background),
+    0 4px 0 0 var(--lf-border);
+  margin-block-end: 4px;
+}
+
+.loreframe-dock__folder {
+  border-inline-start: var(--lf-rule) solid var(--lf-dock-folder-color, var(--lf-accent));
+}
+
+.loreframe-dock__stack-header,
+.loreframe-dock__folder-header,
+.loreframe-dock__item-row {
+  display: flex;
+  align-items: center;
+  gap: var(--lf-space-1);
+  min-block-size: 2rem;
+  padding: 2px var(--lf-space-1);
+}
+
+.loreframe-dock__collapse.loreframe-dock__collapse,
+.loreframe-dock__item-link.loreframe-dock__item-link {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--lf-space-2);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 3px var(--lf-space-1);
+  border: none;
+  border-radius: var(--lf-radius-sm);
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font-size: var(--lf-text-body);
+  text-align: start;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: var(--lf-surface-raised);
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+.loreframe-dock__collapse--nested.loreframe-dock__collapse--nested {
+  inline-size: 100%;
+  border-inline-start: 2px solid var(--lf-dock-folder-color, var(--lf-border-strong));
+}
+
+.loreframe-dock__stack-name,
+.loreframe-dock__folder-name,
+.loreframe-dock__item-name {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.loreframe-dock__stack-name,
+.loreframe-dock__folder-name {
+  font-weight: 600;
+}
+
+.loreframe-dock__thumb {
+  inline-size: 1.35rem;
+  block-size: 1.35rem;
+  flex: none;
+  border: none;
+  border-radius: var(--lf-radius-sm);
+  object-fit: cover;
+}
+
+.loreframe-dock__type-icon {
+  flex: none;
+  color: var(--lf-text-muted);
+}
+
+.loreframe-dock__stack-items,
+.loreframe-dock__folder-body {
+  padding: 0 var(--lf-space-1) var(--lf-space-1) var(--lf-space-3);
+}
+
+.loreframe-dock__subfolders {
+  margin-block-end: var(--lf-space-1);
+}
+
+.loreframe-dock__subfolder {
+  padding-inline-start: var(--lf-space-1);
+}
+
+.loreframe-dock__stack-empty {
+  padding: var(--lf-space-2);
+  color: var(--lf-text-muted);
+  font-size: var(--lf-text-meta);
+  text-align: center;
+}
+
+.loreframe-dock__row-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 1px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .loreframe-dock__row-actions {
+    opacity: 0;
+    transition: opacity var(--lf-duration) ease;
+  }
+
+  .loreframe-dock__stack-header:hover .loreframe-dock__row-actions,
+  .loreframe-dock__stack-header:focus-within .loreframe-dock__row-actions,
+  .loreframe-dock__folder-header:hover .loreframe-dock__row-actions,
+  .loreframe-dock__folder-header:focus-within .loreframe-dock__row-actions,
+  .loreframe-dock__item-row:hover .loreframe-dock__row-actions,
+  .loreframe-dock__item-row:focus-within .loreframe-dock__row-actions {
+    opacity: 1;
+  }
+}
+
+.loreframe-dock__mini-btn.loreframe-dock__mini-btn {
+  display: grid;
+  place-items: center;
+  inline-size: 1.5rem;
+  min-inline-size: 0;
+  block-size: 1.5rem;
+  min-block-size: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: var(--lf-radius-sm);
+  background: none;
+  box-shadow: none;
+  color: var(--lf-text-muted);
+  font-size: var(--lf-text-meta);
+  cursor: pointer;
+
+  &:hover,
+  &[aria-pressed="true"] {
+    background: var(--lf-surface-raised);
+    color: var(--lf-accent);
+  }
+
+  &--danger:hover {
+    color: var(--lf-danger);
+  }
+}
+
+.loreframe-dock__quest-pill {
+  flex: none;
+  padding: 0 0.4em;
+  border-radius: 999px;
+  background: var(--lf-accent-soft);
+  color: var(--lf-accent);
+  font-size: 0.7rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+// RPG Quest log cards inside a pinned Journal
+.loreframe-dock__quests {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lf-space-2);
+  padding: var(--lf-space-1) var(--lf-space-2) var(--lf-space-2);
+  border-block-start: var(--lf-divider) solid var(--lf-border);
+}
+
+.loreframe-quest {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lf-space-1);
+  padding: var(--lf-space-2);
+  border: var(--lf-divider) solid var(--lf-border);
+  border-inline-start: var(--lf-rule) solid var(--lf-accent);
+  border-radius: var(--lf-radius-sm);
+  background: var(--lf-surface-raised);
+}
+
+.loreframe-quest__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lf-space-2);
+}
+
+.loreframe-quest__title.loreframe-quest__title {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--lf-space-1);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+  color: var(--lf-text);
+  font-size: var(--lf-text-meta);
+  font-weight: 700;
+  letter-spacing: var(--lf-tracking-meta);
+  text-transform: uppercase;
+  text-align: start;
+  cursor: pointer;
+
+  > i {
+    color: var(--lf-accent);
+  }
+
+  > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &:hover {
+    color: var(--lf-accent);
+  }
+}
+
+.loreframe-quest__ratio {
+  flex: none;
+  color: var(--lf-text-muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.loreframe-quest__bar {
+  block-size: 3px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--lf-border);
+}
+
+.loreframe-quest__fill {
+  display: block;
+  block-size: 100%;
+  background: var(--lf-accent);
+  transition: width var(--lf-duration) ease;
+}
+
+.loreframe-quest__objectives {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: var(--lf-space-1) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.loreframe-quest__objective {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--lf-space-2);
+  padding-inline-start: calc(var(--lf-quest-depth, 0) * 0.85rem);
+  font-size: var(--lf-text-meta);
+  line-height: 1.35;
+
+  &[data-done="true"] .loreframe-quest__text {
+    color: var(--lf-text-muted);
+    opacity: 0.48;
+    text-decoration: line-through;
+  }
+}
+
+.loreframe-quest__check.loreframe-quest__check {
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: 0.95rem;
+  min-inline-size: 0;
+  block-size: 0.95rem;
+  min-block-size: 0;
+  margin: 0.12rem 0 0;
+  padding: 0;
+  border: 1.5px solid var(--lf-border-strong);
+  border-radius: 3px;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    border-color: var(--lf-accent);
+    background: var(--lf-accent-soft);
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+
+  &[aria-checked="true"] {
+    border-color: var(--lf-accent);
+    background: var(--lf-accent);
+
+    &::after {
+      content: "";
+      display: block;
+      inline-size: 0.28rem;
+      block-size: 0.52rem;
+      margin-block-end: 0.08rem;
+      border: solid var(--lf-accent-contrast);
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+  }
+}
+
+.loreframe-quest__text {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.loreframe-quest__all-done {
+  margin: var(--lf-space-1) 0 0;
+  color: var(--lf-success);
+  font-size: var(--lf-text-meta);
+}
+
+.loreframe-dock__footer {
+  padding: var(--lf-space-1) var(--lf-space-3);
+  border-block-start: var(--lf-divider) solid var(--lf-border);
+  background: var(--lf-surface);
+  color: var(--lf-text-muted);
+  font-size: var(--lf-text-meta);
+  text-align: center;
+
+  &[data-drop-state="over"] {
+    background: var(--lf-accent-soft);
+    color: var(--lf-accent);
+  }
+}
+
+// Pin button inside Foundry DocumentSheetV2 headers and DocumentDirectory entries/folders.
+.loreframe-pin-control.loreframe-pin-control[aria-pressed="true"] {
+  color: var(--lf-accent);
+}
+
+.loreframe-dir-pin.loreframe-dir-pin {
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: 1.45rem;
+  min-inline-size: 0;
+  block-size: 1.45rem;
+  min-block-size: 0;
+  margin: 0 2px;
+  padding: 0;
+  border: none;
+  border-radius: 3px;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font-size: 0.78rem;
+  line-height: 1;
+  opacity: 0.5;
+  cursor: pointer;
+
+  > i {
+    pointer-events: none;
+  }
+
+  &[aria-pressed="true"] {
+    color: var(--lf-accent);
+    opacity: 1;
+  }
+
+  &:hover,
+  &:focus-visible {
+    opacity: 1;
+    color: var(--lf-accent);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .loreframe-dir-pin.loreframe-dir-pin:not([aria-pressed="true"]) {
+    opacity: 0;
+  }
+
+  .loreframe-pin-host:hover > .loreframe-dir-pin,
+  .loreframe-pin-host:focus-within > .loreframe-dir-pin {
+    opacity: 0.72;
+
+    &:hover {
+      opacity: 1;
+    }
+  }
+}
+
+@media (pointer: coarse) {
+  .loreframe-dock__icon-btn.loreframe-dock__icon-btn,
+  .loreframe-dock__mini-btn.loreframe-dock__mini-btn {
+    min-inline-size: 2.25rem;
+    min-block-size: 2.25rem;
+  }
+}

@@ -97,6 +97,8 @@ export interface LibraryModelInput {
   canInsert: boolean;
   /** "My Templates", already filtered to those whose base template is available. */
   userTemplates?: readonly LibraryUserTemplate[];
+  /** Render preview markup for the selected card (default true). */
+  includePreview?: boolean;
 }
 
 const FIXED_CATEGORIES: Omit<LibraryCategory, "count" | "active">[] = [
@@ -209,9 +211,11 @@ export function buildLibraryModel(input: LibraryModelInput): LibraryModel {
     : (available.find((p) => p.id === state.preset)?.id ?? available[0]?.id ?? null);
   if (selected) {
     selected.selected = true;
-    const html = input.renderPreview(selected.id, preset ?? undefined);
-    selected.previewHtml = html ?? "";
-    selected.previewError = html === null;
+    if (input.includePreview !== false) {
+      const html = input.renderPreview(selected.id, preset ?? undefined);
+      selected.previewHtml = html ?? "";
+      selected.previewError = html === null;
+    }
   }
 
   let empty: LibraryEmptyState | null = null;
@@ -234,11 +238,19 @@ export function buildLibraryModel(input: LibraryModelInput): LibraryModel {
 
 /** Whether every whitespace-separated term of `query` occurs in `searchText`. */
 export function matchesQuery(searchText: string, query: string): boolean {
+  const terms = tokenizeQuery(query);
+  if (!terms.length) return true;
   const haystack = normalize(searchText);
-  return normalize(query)
-    .split(/\s+/)
-    .filter(Boolean)
-    .every((term) => haystack.includes(term));
+  return terms.every((term) => haystack.includes(term));
+}
+
+export function tokenizeQuery(query: string): string[] {
+  return normalize(query).split(/\s+/).filter(Boolean);
+}
+
+/** Fast match against a pre-normalized `card.searchText` with pre-tokenized query terms. */
+export function matchesNormalizedQuery(normalizedSearchText: string, terms: readonly string[]): boolean {
+  return !terms.length || terms.every((term) => normalizedSearchText.includes(term));
 }
 
 function normalize(value: string): string {
@@ -317,7 +329,7 @@ export function createLibrarySession(deps: LibrarySessionDeps): LibrarySession {
     return tracker.resolve(target);
   }
 
-  function buildCurrentModel(): LibraryModel {
+  function buildCurrentModel(includePreview = true): LibraryModel {
     return buildLibraryModel({
       templates: catalog.availableTemplates(),
       favorites: catalog.favorites(),
@@ -328,6 +340,7 @@ export function createLibrarySession(deps: LibrarySessionDeps): LibrarySession {
       presetsFor: (definition) => catalog.presetsFor(definition),
       canInsert: insertTarget() !== null,
       userTemplates: catalog.availableUserTemplates(),
+      includePreview,
     });
   }
 
@@ -364,7 +377,7 @@ export function createLibrarySession(deps: LibrarySessionDeps): LibrarySession {
     },
 
     selectTemplate(id) {
-      const current = buildCurrentModel().selected?.id ?? state.selectedId;
+      const current = buildCurrentModel(false).selected?.id ?? state.selectedId;
       if (id === current) return false;
       state.selectedId = id;
       return true;
@@ -372,7 +385,7 @@ export function createLibrarySession(deps: LibrarySessionDeps): LibrarySession {
 
     setQuery(query) {
       state.query = query;
-      const selectedId = buildCurrentModel().selected?.id ?? null;
+      const selectedId = buildCurrentModel(false).selected?.id ?? null;
       state.selectedId = selectedId;
       return { selectedId };
     },
@@ -406,7 +419,7 @@ export function createLibrarySession(deps: LibrarySessionDeps): LibrarySession {
     },
 
     customizeSelected() {
-      const model = buildCurrentModel();
+      const model = buildCurrentModel(false);
       const selected = model.selected;
       if (!selected) return;
       if (selected.mine) {
@@ -417,12 +430,12 @@ export function createLibrarySession(deps: LibrarySessionDeps): LibrarySession {
     },
 
     editSelected() {
-      const selected = buildCurrentModel().selected;
+      const selected = buildCurrentModel(false).selected;
       if (selected?.mine) ui.openTemplateEditor({ mode: "edit", id: selected.id });
     },
 
     async duplicateSelected() {
-      const selected = buildCurrentModel().selected;
+      const selected = buildCurrentModel(false).selected;
       if (!selected?.mine) return false;
       try {
         const copy = await catalog.duplicateUserTemplate(selected.id);
@@ -436,7 +449,7 @@ export function createLibrarySession(deps: LibrarySessionDeps): LibrarySession {
     },
 
     async deleteSelected() {
-      const selected = buildCurrentModel().selected;
+      const selected = buildCurrentModel(false).selected;
       if (!selected?.mine) return false;
       const confirmed = await ui.confirmDeleteUserTemplate(selected.name);
       if (!confirmed) return false;
@@ -452,7 +465,7 @@ export function createLibrarySession(deps: LibrarySessionDeps): LibrarySession {
     },
 
     exportTemplates(selectedOnly) {
-      const currentId = buildCurrentModel().selected?.id ?? state.selectedId;
+      const currentId = buildCurrentModel(false).selected?.id ?? state.selectedId;
       const ids = selectedOnly && currentId ? [currentId] : undefined;
       if (!catalog.listUserTemplates().some((template) => !ids || ids.includes(template.id))) {
         ui.notifyWarn("LOREFRAME.UserTemplates.NothingToExport");

@@ -61,6 +61,10 @@ class BlockToolbarView {
   readonly #onScroll = () => this.#schedulePosition();
   #frame: number | null = null;
   #instanceId: string | null = null;
+  #lastHidden = true;
+  #lastLabel: string | null = null;
+  #lastEditHidden: boolean | null = null;
+  #lastHostPos: number | null = null;
   /** Roving tab stop (WAI-ARIA toolbar pattern): the one button reachable with Tab. */
   #current = 0;
 
@@ -110,16 +114,35 @@ class BlockToolbarView {
     const block = view.editable ? blockAt(view.state.selection.$from) : null;
     this.#instanceId = block?.instanceId ?? null;
     if (!block) {
-      this.#element.hidden = true;
+      this.#lastHostPos = null;
+      if (!this.#lastHidden) {
+        this.#element.hidden = true;
+        this.#lastHidden = true;
+      }
       return;
     }
     const name = this.#deps.templateName(block.templateId);
-    this.#label.textContent = name ?? block.templateId;
-    // Blocks of unknown templates keep duplicate/delete, but there is nothing to edit them with.
-    const edit = this.#buttons[0];
-    if (edit) edit.hidden = name === null;
-    this.#element.hidden = false;
-    this.#setCurrent(this.#current);
+    const label = name ?? block.templateId;
+    if (label !== this.#lastLabel) {
+      this.#label.textContent = label;
+      this.#lastLabel = label;
+    }
+    const editHidden = name === null;
+    const editChanged = editHidden !== this.#lastEditHidden;
+    if (editChanged) {
+      const edit = this.#buttons[0];
+      if (edit) edit.hidden = editHidden;
+      this.#lastEditHidden = editHidden;
+    }
+    const revealed = this.#lastHidden;
+    if (revealed) {
+      this.#element.hidden = false;
+      this.#lastHidden = false;
+    }
+    if (revealed || editChanged) this.#setCurrent(this.#current);
+    if (revealed || block.hostPos !== this.#lastHostPos) {
+      this.#lastHostPos = block.hostPos;
+    }
     this.#schedulePosition();
   }
 

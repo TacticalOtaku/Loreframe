@@ -1,6 +1,8 @@
 import "../styles/loreframe.scss";
 import { createApi, type LoreframeApi } from "./api";
 import { openBlockInspector } from "./applications/block-inspector/block-inspector";
+import { createBookmarkDock } from "./applications/bookmark-dock/bookmark-dock";
+import { registerDockPinControls } from "./applications/bookmark-dock/pin-controls";
 import { openTemplateLibrary } from "./applications/template-library/template-library";
 import { MODULE_ID } from "./constants";
 import { newInstanceId } from "./core/instance-id";
@@ -16,7 +18,12 @@ import { createDnd5eAdapter } from "./integrations/dnd5e/dnd5e-adapter";
 import { createRuntime, type LoreframeRuntime } from "./runtime";
 import { logger } from "./utils/logger";
 import { enhanceArticleContents } from "./view/article-contents";
-import { enhanceChecklists, toggleChecklistItemInHtml } from "./view/checklist";
+import {
+  canEditChecklistPage,
+  enhanceChecklists,
+  queueChecklistToggle,
+  type ChecklistPageTarget,
+} from "./view/checklist";
 
 let runtime: LoreframeRuntime;
 let api: LoreframeApi;
@@ -50,6 +57,16 @@ Hooks.once("init", () => {
     createDnd5eAdapter({
       formatCR: (cr) => globalThis.dnd5e?.utils?.formatCR?.(cr) ?? String(cr),
       format: (key, data) => game.i18n.format(key, data),
+      itemRarityLabel: (key) => CONFIG.DND5E?.itemRarity?.[key] ?? key,
+      itemTypeLabel: (type) => {
+        const key = CONFIG.Item?.typeLabels?.[type];
+        return key ? game.i18n.localize(key) : type;
+      },
+      currencyLabel: (denom) => {
+        const key = CONFIG.DND5E?.currencies?.[denom]?.abbreviation;
+        return key ? game.i18n.localize(key) : denom;
+      },
+      isGM: () => game.user.isGM,
     }),
   );
 
@@ -116,6 +133,10 @@ Hooks.once("init", () => {
     });
   });
 
+  // Bookmark dock pin controls on Foundry sheets & directories.
+  registerDockPinControls(runtime.dock);
+  registerDockSyncHooks();
+
   // client/applications/api/application.mjs: render hooks run after _onRender for every parent class.
   Hooks.on("renderJournalEntryPageSheet", (app: JournalPageSheetLike, element: HTMLElement) => {
     if (!app.isView) return;
@@ -128,6 +149,7 @@ Hooks.once("init", () => {
     try {
       enhanceChecklists(element, {
         localize,
+        readOnly: !canEditChecklist(app),
         onToggle: (instanceId, itemIndex, checked) =>
           persistChecklistToggle(app, instanceId, itemIndex, checked),
       });
@@ -144,46 +166,56 @@ Hooks.once("setup", () => {
 
 Hooks.once("ready", () => {
   Hooks.callAll("loreframeReady", api);
+  void createBookmarkDock(runtime.dock)
+    .render()
+    .catch((error: unknown) => logger.error("Could not render Bookmark Dock", error));
   logger.debug(`Ready with ${runtime.core.templates.list().length} templates`);
 });
+
+const DOCK_SYNC_DOCS = [
+  "Folder",
+  "JournalEntry",
+  "JournalEntryPage",
+  "Actor",
+  "Item",
+  "Scene",
+  "RollTable",
+  "Macro",
+  "Cards",
+  "Playlist",
+] as const;
+
+function registerDockSyncHooks(): void {
+  const refreshDock = () => {
+    if (runtime.dock.getState().entries.length) runtime.dock.notifyExternalChange();
+  };
+  for (const docName of DOCK_SYNC_DOCS) {
+    Hooks.on(`create${docName}`, refreshDock);
+    Hooks.on(`update${docName}`, refreshDock);
+    Hooks.on(`delete${docName}`, refreshDock);
+  }
+}
 
 interface JournalPageSheetLike {
   isView?: boolean;
   isEditable?: boolean;
-  document?: {
-    text?: { content?: unknown };
-    update?(data: Record<string, unknown>): Promise<unknown>;
-    testUserPermission?(user: unknown, permission: "OWNER"): boolean;
-  };
+  document?: ChecklistPageTarget;
 }
 
-async function persistChecklistToggle(
+function canEditChecklist(app: JournalPageSheetLike): boolean {
+  return app.isEditable !== false && canEditChecklistPage(app.document, game.user);
+}
+
+function persistChecklistToggle(
   app: JournalPageSheetLike,
   instanceId: string,
   itemIndex: number,
   checked: boolean,
 ): Promise<boolean> {
   const page = app.document;
-  const content = page?.text?.content;
-  if (
-    app.isEditable === false ||
-    typeof content !== "string" ||
-    typeof page?.update !== "function" ||
-    page.testUserPermission?.(game.user, "OWNER") !== true
-  ) {
-    return true;
-  }
-
-  const nextHtml = toggleChecklistItemInHtml(content, instanceId, itemIndex, checked);
-  if (nextHtml === null) return false;
-  if (nextHtml === content) return true;
-
-  try {
-    await page.update({ "text.content": nextHtml });
-    return true;
-  } catch (error) {
+  if (!page || app.isEditable === false) return Promise.resolve(false);
+  return queueChecklistToggle(page, game.user, instanceId, itemIndex, checked, (error) => {
     logger.error(`Could not save checklist item in "${instanceId}"`, error);
     ui.notifications.error("LOREFRAME.Error.UpdateFailed", { localize: true });
-    return false;
-  }
+  });
 }

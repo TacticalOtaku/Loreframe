@@ -198,6 +198,10 @@
       "WikiArticle": {
         "Name": "Wiki Article",
         "Description": "A long-form lore article with an infobox, contents and related entries."
+      },
+      "Recipe": {
+        "Name": "Recipe",
+        "Description": "A crafting recipe dossier: illustration, description, ingredients, requirements, checks, notes and final result."
       }
     },
     "Field": {
@@ -223,6 +227,7 @@
       "Images": "Images",
       "GalleryMode": "Layout",
       "PortraitPosition": "Portrait",
+      "ImagePosition": "Image",
       "Density": "Density",
       "InfoSide": "Info block"
     },
@@ -250,6 +255,11 @@
         "captioned": "Captioned"
       },
       "portrait": {
+        "left": "Left",
+        "right": "Right",
+        "top": "Top"
+      },
+      "image-position": {
         "left": "Left",
         "right": "Right",
         "top": "Top"
@@ -526,8 +536,51 @@
         "Text2": "Sections, lists, quotes, images and other Loreframe blocks all work here."
       }
     },
+    "Recipe": {
+      "Label": {
+        "Label": "Label",
+        "Placeholder": "Alchemy"
+      },
+      "Title": {
+        "Label": "Recipe name",
+        "Placeholder": "Potion of Starlight"
+      },
+      "Description": {
+        "Label": "Description",
+        "Placeholder": "A concise overview of the craft, its origin and intended use."
+      },
+      "Components": {
+        "Label": "Requirements & components"
+      },
+      "Ingredients": {
+        "Label": "Linked items & reagents",
+        "Placeholder": "Moonpetal Herb",
+        "Note": "2 units · dried"
+      },
+      "Requirements": {
+        "Label": "Requirements & resources",
+        "Placeholder": "List required tools, stations, materials or small reference icons here."
+      },
+      "Checks": {
+        "Label": "Checks",
+        "Placeholder": "Arcana or Herbalism Kit DC 15 · 2 hours of careful brewing."
+      },
+      "Notes": {
+        "Label": "Comments",
+        "Placeholder": "Failure consequences, substitutions or crafting tips."
+      },
+      "Secrets": {
+        "Label": "GM Secrets",
+        "Placeholder": "Hidden complications, true reagents or GM-only notes."
+      },
+      "Result": {
+        "Label": "Final result",
+        "Placeholder": "1× Potion of Starlight — describe the finished item or drop a link."
+      }
+    },
     "Integration": {
       "PortraitAlt": "Portrait of {name}",
+      "ItemAlt": "Illustration of {name}",
       "Dnd5e": {
         "Challenge": "CR {cr}"
       },
@@ -536,6 +589,7 @@
         "Hint": "How should {name} appear on this page? Blocks are a snapshot: later changes to the document do not update them.",
         "Label": "Insert as",
         "Link": "Standard Foundry link",
+        "ItemCard": "Item card (Image + Text)",
         "Insert": "Insert"
       }
     },
@@ -566,6 +620,40 @@
       "NameRequired": "Enter a name for the template.",
       "Missing": "This template is no longer available.",
       "NothingToExport": "There are no templates to export."
+    },
+    "Dock": {
+      "Title": "Bookmarks",
+      "Count": "Pinned items",
+      "Sort": {
+        "Label": "Sort bookmarks",
+        "Manual": "Manual",
+        "Name": "Name",
+        "Type": "Type",
+        "Recent": "Recently pinned"
+      },
+      "CreateStack": "Create stack",
+      "RenameStack": "Rename stack",
+      "DissolveStack": "Dissolve stack",
+      "StackNameLabel": "Stack name",
+      "DefaultStackName": "Stack",
+      "StackEmpty": "Drop a bookmark here",
+      "Unstack": "Remove from stack",
+      "KeepOpen": "Keep dock open",
+      "PinObject": "Pin to Loreframe",
+      "UnpinObject": "Unpin from Loreframe",
+      "Unpin": "Unpin",
+      "InheritFolder": "Keep folder structure",
+      "EmptyTitle": "No bookmarks yet",
+      "EmptyHint": "Click the pin icon on a sheet or directory entry, or drop documents and folders here.",
+      "DropHint": "Drop documents or folders to pin or stack",
+      "Unavailable": "Unavailable document",
+      "NoPermission": "No permission",
+      "Quests": {
+        "HideCompleted": "Hide completed objectives",
+        "Progress": "Quest progress",
+        "Toggle": "RPG quest view",
+        "AllDone": "All objectives completed."
+      }
     }
   }
 }

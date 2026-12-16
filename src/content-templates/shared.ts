@@ -1,5 +1,6 @@
 import { MODULE_ID } from "../constants";
-import type { TemplateValues, TreeElement } from "../types";
+import type { LinkItem, TemplateValues, TreeElement } from "../types";
+import { formatLink } from "../utils/links";
 
 /** Neutral image shipped with the module, used until the author picks a real image. */
 export const PLACEHOLDER_IMAGE = `modules/${MODULE_ID}/assets/placeholders/image.svg`;
@@ -68,5 +69,26 @@ export function secretRegion(
     classes: ["loreframe-secret-region", ...classes],
     field,
     children: [{ tag: "section", secret: true, children: [label, ...paragraphs(body)] }],
+  };
+}
+
+/** Foundry-linked entries (`@UUID[...]`) plus an optional short note. */
+export function linkList(
+  field: string,
+  items: readonly LinkItem[],
+  extraClasses: readonly string[] = [],
+): TreeElement {
+  return {
+    tag: "ul",
+    classes: ["loreframe-links", ...extraClasses],
+    field,
+    children: items.map((item) => ({
+      tag: "li",
+      classes: ["loreframe-links__item"],
+      children: [
+        { tag: "p", classes: ["loreframe-links__link"], children: [formatLink(item)] },
+        ...(item.note ? [{ tag: "p", classes: ["loreframe-links__note"], children: [item.note] }] : []),
+      ],
+    })),
   };
 }

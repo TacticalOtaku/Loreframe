@@ -206,11 +206,18 @@ function enterTransaction(state: EditorState, ctx: ChecklistContext, pm: StateMo
     return tr.setSelection(pm.TextSelection.create(tr.doc, insertPos + 2));
   }
 
-  // Offset 0 of a checked item: insert an unchecked task above and keep the checked task intact below.
-  if ($from.parentOffset === 0 && getHtmlAttribute(ctx.item, DATA_ATTR.checked) === "true") {
-    const freshItem = ctx.item.type.create(null, firstPara.type.create());
-    const tr = state.tr.insert(ctx.itemPos, freshItem);
-    return tr.setSelection(pm.TextSelection.create(tr.doc, ctx.itemPos + freshItem.nodeSize + 2));
+  // Offset > 0 inside a checked task: split without carrying `data-loreframe-checked` onto the new task.
+  if (getHtmlAttribute(ctx.item, DATA_ATTR.checked) === "true") {
+    if ($from.parentOffset === 0) {
+      const freshItem = ctx.item.type.create(null, firstPara.type.create());
+      const tr = state.tr.insert(ctx.itemPos, freshItem);
+      return tr.setSelection(pm.TextSelection.create(tr.doc, ctx.itemPos + freshItem.nodeSize + 2));
+    }
+    const unchecked = withoutHtmlAttribute(ctx.item, DATA_ATTR.checked);
+    const typesAfter = [{ type: ctx.item.type, attrs: unchecked }, { type: firstPara.type }];
+    const tr = state.tr.split($from.pos, 2, typesAfter);
+    const nextPos = tr.mapping.map($from.pos, 1);
+    return tr.setSelection(pm.TextSelection.near(tr.doc.resolve(nextPos)));
   }
 
   return null;

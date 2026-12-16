@@ -1,0 +1,28 @@
+<li class="loreframe-dock__subfolder{{#if collapsed}} is-collapsed{{/if}}"
+    data-subfolder-uuid="{{uuid}}" {{#if color}}style="--lf-dock-folder-color: {{color}};"{{/if}}>
+  <button type="button" class="loreframe-dock__collapse loreframe-dock__collapse--nested"
+          data-action="toggleCollapse" data-root-id="{{rootId}}" data-subfolder-uuid="{{uuid}}"
+          aria-expanded="{{#if collapsed}}false{{else}}true{{/if}}">
+    <i class="fa-solid {{#if collapsed}}fa-chevron-right{{else}}fa-chevron-down{{/if}} fa-fw" aria-hidden="true"></i>
+    <i class="fa-solid {{#if collapsed}}fa-folder{{else}}fa-folder-open{{/if}} fa-fw" aria-hidden="true"></i>
+    <span class="loreframe-dock__folder-name">{{name}}</span>
+  </button>
+  {{#unless collapsed}}
+  <div class="loreframe-dock__folder-body">
+    {{#if subfolders.length}}
+    <ul class="loreframe-dock__subfolders" role="list">
+      {{#each subfolders}}
+        {{> "modules/loreframe/templates/applications/bookmark-dock-folder.hbs" this rootId=../rootId}}
+      {{/each}}
+    </ul>
+    {{/if}}
+    {{#if items.length}}
+    <ul class="loreframe-dock__folder-items" role="list">
+      {{#each items}}
+        {{> "modules/loreframe/templates/applications/bookmark-dock-item.hbs" this fromFolder=true}}
+      {{/each}}
+    </ul>
+    {{/if}}
+  </div>
+  {{/unless}}
+</li>

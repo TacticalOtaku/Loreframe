@@ -89,6 +89,7 @@ export function buildBlockIntegrityPlugin({ Plugin, newInstanceId }: BlockIntegr
  * HTML produced by ProseMirror itself (already marked) and HTML without top-level blocks pass through unchanged.
  */
 export function closeClipboardSlice(html: string): string {
+  if (!html.includes(DATA_ATTR.template)) return html;
   const template = document.createElement("template");
   template.innerHTML = html;
   const root = template.content;

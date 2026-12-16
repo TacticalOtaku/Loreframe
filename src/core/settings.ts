@@ -1,4 +1,5 @@
 import { MODULE_ID, SETTINGS } from "../constants";
+import { emptyDockState, type DockState } from "../dock/dock-model";
 import { setDebugLogging } from "../utils/logger";
 
 interface SettingValues {
@@ -7,6 +8,7 @@ interface SettingValues {
   [SETTINGS.recent]: string[];
   [SETTINGS.enableIntegrations]: boolean;
   [SETTINGS.userTemplates]: unknown[];
+  [SETTINGS.bookmarks]: DockState;
 }
 
 export type SettingKey = keyof SettingValues;
@@ -48,6 +50,12 @@ const DEFINITIONS: { [K in SettingKey]: SettingRegistration & { default: Setting
     type: Boolean,
     default: true,
     requiresReload: true,
+  },
+  [SETTINGS.bookmarks]: {
+    scope: "user",
+    config: false,
+    type: Object,
+    default: emptyDockState(),
   },
 };
 

@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.4.0
+
+### Added
+
+- **Left-edge Bookmark Dock & RPG Quest Tracker:** A compact translucent tab on the left edge of the screen slides open on hover or drag-and-drop, with a toggle to keep it open. Pin Journals, Actors, Items, Scenes, RollTables, Macros, or Folders from sheet title bars, sidebar directories, context menus, or by dragging them directly onto the dock.
+  - Group pinned documents into collapsible stacks by dropping items onto each other or creating named stacks, and switch sorting between manual order, name, type, and recently pinned.
+  - Pinned folders follow live changes in the sidebar and can switch between a nested subfolder hierarchy and a flat document list.
+  - Pinned Journals containing Loreframe checklists automatically open in an expandable RPG Quest view showing progress bars, Foundry content links, an option to hide finished tasks, and live checkbox toggling for page owners (read-only for everyone else).
+- **Recipe template (`recipe`)**: Added a crafting and alchemy template in the **Campaign** category with an optional result item, metadata fields, tools, ingredients, step-by-step instructions, optional **GM Secrets**, and **Editorial / Minimal / Arcane / Bestiary** preset styles.
+- **`dnd5e` Item drop prompts**: Dragging an Item onto a Journal page in `dnd5e` now lets you insert a standard Foundry link, an Image + Text card, or a **Recipe** block populated from the Item.
+
+### Changed
+
+- Updated compatibility and system integrations for **Foundry VTT 14.371** and **`dnd5e` 6.1.2**.
+- Restricted View-mode checklist checkboxes to read-only for players without Owner access on the page, and serialized rapid clicks so neighboring task toggles save in order.
+- Added default Foundry VTT data directory lookup on macOS and Linux to the local deploy helper.
+
+### Fixed
+
+- Pressing `Enter` inside a completed checklist item no longer carries the checked state onto the new line below it.
+- Kept Loreframe table styles intact inside `dnd5e` journal sheets instead of letting system table striping override them.
+
+### Performance
+
+- Cut redundant DOM updates while typing inside blocks, skipped unnecessary HTML inspection when pasting plain content, and sped up catalog search and block rebuilding.
+
 ## 0.3.1
 
 ### Added

@@ -7,7 +7,8 @@ import { escapeHtml } from "../../utils/html";
 import { openTemplateEditor } from "../template-editor/template-editor";
 import {
   createLibrarySession,
-  matchesQuery,
+  matchesNormalizedQuery,
+  tokenizeQuery,
   type LibraryCategoryId,
   type LibrarySession,
 } from "./library-model";
@@ -192,11 +193,11 @@ function defineTemplateLibrary() {
 
     /** Filter rendered cards in place — no re-render per keystroke (spec §15, §42). */
     #applySearch(html: HTMLElement): void {
-      const query = this.#session.state.query;
+      const terms = tokenizeQuery(this.#session.state.query);
       const cards = html.querySelectorAll<HTMLElement>(".loreframe-library__card");
       let visible = 0;
       for (const card of cards) {
-        const match = matchesQuery(card.dataset.search ?? "", query);
+        const match = matchesNormalizedQuery(card.dataset.search ?? "", terms);
         card.hidden = !match;
         if (match) visible++;
       }

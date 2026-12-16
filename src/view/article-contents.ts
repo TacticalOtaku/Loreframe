@@ -30,7 +30,9 @@ export function collectContents(article: HTMLElement): ContentsEntry[] {
 
 /** Fill every contents box inside `root` from the article of the same block. */
 export function enhanceArticleContents(root: HTMLElement, localize: (key: string) => string): void {
-  for (const nav of root.querySelectorAll<HTMLElement>(`[${CONTENTS_ATTR}]`)) {
+  const navs = root.querySelectorAll<HTMLElement>(`[${CONTENTS_ATTR}]`);
+  if (!navs.length) return;
+  for (const nav of navs) {
     const block = nav.closest(`[${DATA_ATTR.template}]`);
     const article = [
       ...(block?.querySelectorAll<HTMLElement>(`[${DATA_ATTR.slot}="${ARTICLE_SLOT}"]`) ?? []),

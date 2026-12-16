@@ -14,7 +14,7 @@ import {
   readInspectorForm,
   readPresetForm,
   removeItem,
-} from "./inspector-model";
+} from "../../core/inspector-model";
 
 const TEMPLATE_DIR = `modules/${MODULE_ID}/templates/applications`;
 

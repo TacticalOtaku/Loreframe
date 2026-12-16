@@ -10,8 +10,8 @@ Extends Foundry's ProseMirror editor with a **Loreframe** dropdown menu and sear
 
 [![Release](https://img.shields.io/github/v/release/TacticalOtaku/Loreframe?style=flat-square&label=Release&color=b8860b)](https://github.com/TacticalOtaku/Loreframe/releases/latest)
 [![CI](https://img.shields.io/github/actions/workflow/status/TacticalOtaku/Loreframe/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/TacticalOtaku/Loreframe/actions/workflows/ci.yml)
-[![Foundry VTT](https://img.shields.io/badge/Foundry_VTT-v14_%2814.367%29-ff6400?style=flat-square)](https://foundryvtt.com/)
-[![Systems](https://img.shields.io/badge/Systems-Any_%28dnd5e_5.3.3_optional%29-7c4d2b?style=flat-square)](https://github.com/foundryvtt/dnd5e)
+[![Foundry VTT](https://img.shields.io/badge/Foundry_VTT-v14_%2814.371%29-ff6400?style=flat-square)](https://foundryvtt.com/)
+[![Systems](https://img.shields.io/badge/Systems-Any_%28dnd5e_6.1.2_optional%29-7c4d2b?style=flat-square)](https://github.com/foundryvtt/dnd5e)
 [![Languages](https://img.shields.io/badge/Languages-EN_%7C_RU-2e7d32?style=flat-square)](lang/)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-3b82f6?style=flat-square)](LICENSE)
 
@@ -29,7 +29,7 @@ In Foundry VTT (**Setup → Add-on Modules → Install Module**), paste the **Ma
 https://github.com/TacticalOtaku/Loreframe/releases/latest/download/module.json
 ```
 
-**Requirements:** Foundry VTT **14** (verified `14.367`), system-agnostic (`dnd5e` **5.3.3** Actor drop integration activates automatically when present and can be toggled in world settings).  
+**Requirements:** Foundry VTT **14** (verified `14.371`), system-agnostic (`dnd5e` **6.1.2** Actor and Item drop integration activates automatically when present and can be toggled in world settings).  
 **Manual install:** Download `loreframe-v<version>.zip` from [GitHub Releases](https://github.com/TacticalOtaku/Loreframe/releases/latest), extract it into `Data/modules/loreframe`, and enable **Loreframe** under **Manage Modules**.
 
 ---
@@ -42,13 +42,14 @@ Loreframe extends the standard **Foundry VTT 14** ProseMirror Journal editor ins
 - **Write directly in the page:** Prose text and nested content live directly in ProseMirror with full undo/redo (`Ctrl+Z`). Rebuilding a block in the inspector preserves your writing and nested slots.
 - **Built-in presets & theme awareness:** Styled for both Foundry's light and dark themes (`.theme-light` / `.theme-dark`), with four visual presets: **Editorial**, **Minimal**, **Arcane**, and **Bestiary**.
 - **Safe GM secrets:** Private notes and GM Secrets sections compile to native Foundry `<section class="secret">` blocks, stripped for players until revealed.
-- **Drop-in `dnd5e` snapshots:** Dragging an Actor into a Journal page lets you insert a standard Foundry link or an instant **NPC Card** / **NPC Dossier** snapshot.
+- **Drop-in `dnd5e` snapshots:** Dragging an Actor or Item into a Journal page lets you insert a standard Foundry link, an **NPC Card** / **NPC Dossier**, an Item card, or a **Recipe** sheet.
+- **Left-edge Bookmark Dock & Quest Tracker:** Pin Journals, folders, Actors, Items, and other documents to a sliding sidebar tab for quick reference, stacked grouping, folder mirroring, and interactive RPG quest tracking from checklist blocks.
 
 ---
 
 ## Built-in Library
 
-Loreframe ships with **30 built-in templates** and **4 visual presets** (`Editorial`, `Minimal`, `Arcane`, `Bestiary`), excluded automatically from chat editors so only Journal pages receive Loreframe tools.
+Loreframe ships with **31 built-in templates** and **4 visual presets** (`Editorial`, `Minimal`, `Arcane`, `Bestiary`), excluded automatically from chat editors so only Journal pages receive Loreframe tools.
 
 | Category              | Templates                                                                                                                         |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
@@ -56,6 +57,7 @@ Loreframe ships with **30 built-in templates** and **4 visual presets** (`Editor
 | **Media & Data**      | Image + Text, Hero Image, Key/Value List, Checklist, Tags, Stats Row                                                              |
 | **Galleries**         | Gallery _(Uniform, Portrait, Landscape, Feature + Grid, and Captioned modes)_                                                     |
 | **Layouts**           | Two Columns, Columns 33/66, Columns 66/33, Three Columns, Sidebar Left, Sidebar Right, Hero + Content, Media + Content, Card Grid |
+| **Campaign**          | Recipe _(crafting/alchemy sheet with presets: Editorial, Minimal, Arcane, Bestiary)_                                              |
 | **Characters**        | NPC Card, NPC Dossier _(presets: Editorial, Minimal, Arcane, Bestiary)_                                                           |
 | **Places & Lore**     | Location, Wiki Article _(with live-generated Table of Contents and flexible infobox)_                                             |
 
@@ -107,16 +109,21 @@ Saved variants belong to your Foundry **user** (up to 100 templates) and can be 
 - **Foundry links:** Lists such as _Points of Interest_, _Notable NPCs_, _Factions_, and _Related entries_ store native `@UUID[uuid]{label}` references. Drag any Scene, Actor, Item, or Journal page from the sidebar directly into the inspector's drop zone.
 - **Wiki Contents:** The **Wiki Article** _Contents_ box builds its outline automatically from the article's headings in View mode so links never go out of date.
 
-### `dnd5e` Actor Snapshots
+### Bookmark Dock & RPG Quest Tracker
 
-When **dnd5e** is active, dragging an Actor you have at least **Observer** permission for onto a Journal page prompts you to choose:
+Hover over the small translucent bookmark tab on the left edge of the Foundry canvas (or drag a document or folder over it) to slide out the **Bookmarks** dock. Use the thumbtack control in the dock header to keep it open.
 
-- **Standard Foundry link**
-- **NPC Card**
-- **NPC Dossier**
+- **Pin anything fast:** Click the pin icon in any document sheet title bar, sidebar directory row, or folder header, pick **Pin to Loreframe** from a directory context menu, or drag items and folders directly onto the dock.
+- **Stacks & sorting:** Drop one pinned item onto another to group them into a collapsible stack, create empty named stacks, drag items out to the footer to unstack, and switch sorting between manual order, name, type, and recently pinned.
+- **Live folder trees:** Pinning a folder mirrors its documents and subfolders in real time, with a per-folder toggle to flatten subfolders into one list.
+- **RPG Quest view:** Journals containing Loreframe **Checklist** blocks automatically show a compact quest log inside the dock with progress counters, enriched `@UUID` links, a toggle to hide finished objectives, and live checkbox updates for page owners (read-only for players without Owner permission).
+
+### `dnd5e` Actor & Item Drops
+
+When **dnd5e** is active, dragging an Actor you have at least **Observer** permission for onto a Journal page prompts you to choose between a **Standard Foundry link**, **NPC Card**, or **NPC Dossier**. Dragging an Item prompts you to insert a **Standard Foundry link**, an **Image + Text** card, or a **Recipe** sheet.
 
 > [!IMPORTANT]
-> Imported cards are **snapshots** — later edits to the Actor do not mutate your Journal text. Public biography text fills the summary, while private/GM biography notes go strictly into the dossier's **GM Secrets** block. Toggle system drop handling via the **Game system integrations** world setting.
+> Imported cards are **snapshots** — later edits to the Actor or Item do not mutate your Journal text. Public biography text fills the summary, while private/GM biography notes go strictly into the dossier's **GM Secrets** block. Toggle system drop handling via the **Game system integrations** world setting.
 
 ---
 
@@ -128,6 +135,7 @@ When **dnd5e** is active, dragging an Actor you have at least **Observer** permi
 | **Debug logging**            | Client            | Emit detailed Loreframe diagnostics to the browser console       |
 | **Favorites & Recent**       | Client _(hidden)_ | Library and menu shortcut lists                                  |
 | **My Templates**             | User _(hidden)_   | Per-user declarative template variants                           |
+| **Bookmarks**                | User _(hidden)_   | Left-edge Bookmark Dock pins, stacks, sorting and quest state    |
 
 ---
 
@@ -174,13 +182,14 @@ Hooks.once("loreframeRegisterTemplates", (api) => {
 Templates are strictly **declarative data** — custom executable renderers cannot be registered through the public API. Every tree passes through `serializeTree` (strict tag/attribute allow-list, HTML escaping, and safe URL filtering).
 
 <details>
-<summary><strong>Built-in renderers (18) and stored DOM attributes</strong></summary>
+<summary><strong>Built-in renderers (19) and stored DOM attributes</strong></summary>
 
 **Built-in renderers:**
 
 - Text & callouts: `heading`, `subtitle`, `divider`, `quote`, `callout` (`rendererOptions.tone`: `note`, `lore`, `warning`, `read-aloud`, `gm-note`, `secret`)
 - Media & data: `media`, `hero-image`, `key-value`, `checklist`, `tags`, `stats-row`, `gallery`
 - Layouts: `columns` (`rendererOptions.pattern`: `halves`, `narrow-wide`, `wide-narrow`, `thirds`, `sidebar-left`, `sidebar-right`), `hero-content`, `card-grid`
+- Campaign: `recipe`
 - Structures: `npc` (`rendererOptions.variant`: `card`, `dossier`), `location`, `wiki-article`
 
 **Stored HTML contract:**
@@ -201,7 +210,7 @@ Requires **Node.js `>=24`**. GitHub Actions ([ci.yml](.github/workflows/ci.yml))
 npm install
 npm run check    # TypeScript, ESLint, Stylelint, Vitest, Vite production build
 npm run format   # Format repository with Prettier
-npm run deploy   # Copy dist/module/ into FOUNDRY_DATA or %LOCALAPPDATA%/FoundryVTT/Data
+npm run deploy   # Copy dist/module/ into FOUNDRY_DATA or OS default FoundryVTT/Data
 npm run package  # Validate module.json and package dist/loreframe-v<version>.zip
 npm run release  # Run npm run check and build dist/loreframe-v<version>.zip
 ```

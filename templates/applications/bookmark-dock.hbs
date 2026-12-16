@@ -1,0 +1,177 @@
+<div class="loreframe-dock__shell">
+  <div class="loreframe-dock__drawer" role="region" aria-label="{{localize "LOREFRAME.Dock.Title"}}">
+    <header class="loreframe-dock__header">
+      <div class="loreframe-dock__heading">
+        <i class="fa-solid fa-bookmark" aria-hidden="true"></i>
+        <h2 class="loreframe-dock__title">{{localize "LOREFRAME.Dock.Title"}}</h2>
+        <span class="loreframe-dock__badge" aria-label="{{localize "LOREFRAME.Dock.Count"}}">{{totalPins}}</span>
+      </div>
+      <div class="loreframe-dock__controls">
+        <select class="loreframe-dock__sort" name="sortMode" aria-label="{{localize "LOREFRAME.Dock.Sort.Label"}}"
+                data-tooltip="{{localize "LOREFRAME.Dock.Sort.Label"}}">
+          {{selectOptions sortOptions selected=sortMode valueAttr="value" labelAttr="label" localize=true}}
+        </select>
+        <button type="button" class="loreframe-dock__icon-btn" data-action="createStack"
+                aria-label="{{localize "LOREFRAME.Dock.CreateStack"}}"
+                data-tooltip="{{localize "LOREFRAME.Dock.CreateStack"}}">
+          <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+        </button>
+        {{#if hasAnyQuests}}
+        <button type="button" class="loreframe-dock__icon-btn{{#if hideCompletedQuests}} is-active{{/if}}"
+                data-action="toggleHideCompleted" aria-pressed="{{#if hideCompletedQuests}}true{{else}}false{{/if}}"
+                aria-label="{{localize "LOREFRAME.Dock.Quests.HideCompleted"}}"
+                data-tooltip="{{localize "LOREFRAME.Dock.Quests.HideCompleted"}}">
+          <i class="fa-solid fa-filter-circle-xmark" aria-hidden="true"></i>
+        </button>
+        {{/if}}
+        <button type="button" class="loreframe-dock__icon-btn{{#if pinnedOpen}} is-active{{/if}}"
+                data-action="togglePinnedOpen" aria-pressed="{{#if pinnedOpen}}true{{else}}false{{/if}}"
+                aria-label="{{localize "LOREFRAME.Dock.KeepOpen"}}"
+                data-tooltip="{{localize "LOREFRAME.Dock.KeepOpen"}}">
+          <i class="fa-solid fa-thumbtack" aria-hidden="true"></i>
+        </button>
+      </div>
+    </header>
+
+    <div class="loreframe-dock__body" data-drop-zone="root">
+      {{#if empty}}
+      <div class="loreframe-dock__empty">
+        <i class="fa-regular fa-bookmark" aria-hidden="true"></i>
+        <p class="loreframe-dock__empty-title">{{localize "LOREFRAME.Dock.EmptyTitle"}}</p>
+        <p class="loreframe-dock__empty-hint">{{localize "LOREFRAME.Dock.EmptyHint"}}</p>
+      </div>
+      {{else}}
+      <ul class="loreframe-dock__list" role="list">
+        {{#each entries}}
+          {{#if (eq kind "stack")}}
+          <li class="loreframe-dock__entry loreframe-dock__stack{{#if collapsed}} is-collapsed{{/if}}"
+              data-entry-id="{{id}}" data-entry-kind="stack" data-drop-stack="{{id}}" draggable="true">
+            <div class="loreframe-dock__stack-header">
+              <button type="button" class="loreframe-dock__collapse" data-action="toggleCollapse"
+                      aria-expanded="{{#if collapsed}}false{{else}}true{{/if}}"
+                      aria-label="{{name}}">
+                <i class="fa-solid {{#if collapsed}}fa-chevron-right{{else}}fa-chevron-down{{/if}} fa-fw" aria-hidden="true"></i>
+                <i class="fa-solid fa-layer-group fa-fw" aria-hidden="true"></i>
+                <span class="loreframe-dock__stack-name">{{name}}</span>
+                <span class="loreframe-dock__count">{{count}}</span>
+              </button>
+              <div class="loreframe-dock__row-actions">
+                {{#if @root.isManualSort}}
+                <button type="button" class="loreframe-dock__mini-btn" data-action="moveUp"
+                        aria-label="{{localize "LOREFRAME.Inspector.MoveUp"}}"
+                        data-tooltip="{{localize "LOREFRAME.Inspector.MoveUp"}}">
+                  <i class="fa-solid fa-arrow-up fa-fw" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="loreframe-dock__mini-btn" data-action="moveDown"
+                        aria-label="{{localize "LOREFRAME.Inspector.MoveDown"}}"
+                        data-tooltip="{{localize "LOREFRAME.Inspector.MoveDown"}}">
+                  <i class="fa-solid fa-arrow-down fa-fw" aria-hidden="true"></i>
+                </button>
+                {{/if}}
+                <button type="button" class="loreframe-dock__mini-btn" data-action="renameStack"
+                        aria-label="{{localize "LOREFRAME.Dock.RenameStack"}}"
+                        data-tooltip="{{localize "LOREFRAME.Dock.RenameStack"}}">
+                  <i class="fa-solid fa-pen fa-fw" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="loreframe-dock__mini-btn" data-action="dissolveStack"
+                        aria-label="{{localize "LOREFRAME.Dock.DissolveStack"}}"
+                        data-tooltip="{{localize "LOREFRAME.Dock.DissolveStack"}}">
+                  <i class="fa-solid fa-object-ungroup fa-fw" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="loreframe-dock__mini-btn loreframe-dock__mini-btn--danger" data-action="removeEntry"
+                        aria-label="{{localize "LOREFRAME.Dock.Unpin"}}"
+                        data-tooltip="{{localize "LOREFRAME.Dock.Unpin"}}">
+                  <i class="fa-solid fa-xmark fa-fw" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+            {{#unless collapsed}}
+            <ul class="loreframe-dock__stack-items" role="list" data-drop-stack="{{id}}">
+              {{#if items.length}}
+                {{#each items}}
+                  {{> "modules/loreframe/templates/applications/bookmark-dock-item.hbs" this}}
+                {{/each}}
+              {{else}}
+                <li class="loreframe-dock__stack-empty">{{localize "LOREFRAME.Dock.StackEmpty"}}</li>
+              {{/if}}
+            </ul>
+            {{/unless}}
+          </li>
+          {{else if (eq kind "folder")}}
+          <li class="loreframe-dock__entry loreframe-dock__folder{{#if collapsed}} is-collapsed{{/if}}"
+              data-entry-id="{{id}}" data-entry-kind="folder" data-uuid="{{uuid}}" draggable="true"
+              {{#if color}}style="--lf-dock-folder-color: {{color}};"{{/if}}>
+            <div class="loreframe-dock__folder-header">
+              <button type="button" class="loreframe-dock__collapse" data-action="toggleCollapse"
+                      aria-expanded="{{#if collapsed}}false{{else}}true{{/if}}"
+                      aria-label="{{name}}">
+                <i class="fa-solid {{#if collapsed}}fa-chevron-right{{else}}fa-chevron-down{{/if}} fa-fw" aria-hidden="true"></i>
+                <i class="fa-solid {{#if collapsed}}fa-folder{{else}}fa-folder-open{{/if}} fa-fw" aria-hidden="true"></i>
+                <span class="loreframe-dock__folder-name">{{name}}</span>
+                <span class="loreframe-dock__count">{{count}}</span>
+              </button>
+              <div class="loreframe-dock__row-actions">
+                {{#if @root.isManualSort}}
+                <button type="button" class="loreframe-dock__mini-btn" data-action="moveUp"
+                        aria-label="{{localize "LOREFRAME.Inspector.MoveUp"}}"
+                        data-tooltip="{{localize "LOREFRAME.Inspector.MoveUp"}}">
+                  <i class="fa-solid fa-arrow-up fa-fw" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="loreframe-dock__mini-btn" data-action="moveDown"
+                        aria-label="{{localize "LOREFRAME.Inspector.MoveDown"}}"
+                        data-tooltip="{{localize "LOREFRAME.Inspector.MoveDown"}}">
+                  <i class="fa-solid fa-arrow-down fa-fw" aria-hidden="true"></i>
+                </button>
+                {{/if}}
+                <button type="button" class="loreframe-dock__mini-btn{{#if inheritStructure}} is-active{{/if}}"
+                        data-action="toggleInherit" aria-pressed="{{#if inheritStructure}}true{{else}}false{{/if}}"
+                        aria-label="{{localize "LOREFRAME.Dock.InheritFolder"}}"
+                        data-tooltip="{{localize "LOREFRAME.Dock.InheritFolder"}}">
+                  <i class="fa-solid fa-sitemap fa-fw" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="loreframe-dock__mini-btn loreframe-dock__mini-btn--danger" data-action="removeEntry"
+                        aria-label="{{localize "LOREFRAME.Dock.Unpin"}}"
+                        data-tooltip="{{localize "LOREFRAME.Dock.Unpin"}}">
+                  <i class="fa-solid fa-xmark fa-fw" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+            {{#unless collapsed}}
+            <div class="loreframe-dock__folder-body">
+              {{#if subfolders.length}}
+              <ul class="loreframe-dock__subfolders" role="list">
+                {{#each subfolders}}
+                  {{> "modules/loreframe/templates/applications/bookmark-dock-folder.hbs" this rootId=../id}}
+                {{/each}}
+              </ul>
+              {{/if}}
+              {{#if items.length}}
+              <ul class="loreframe-dock__folder-items" role="list">
+                {{#each items}}
+                  {{> "modules/loreframe/templates/applications/bookmark-dock-item.hbs" this fromFolder=true}}
+                {{/each}}
+              </ul>
+              {{/if}}
+            </div>
+            {{/unless}}
+          </li>
+          {{else}}
+            {{> "modules/loreframe/templates/applications/bookmark-dock-item.hbs" this}}
+          {{/if}}
+        {{/each}}
+      </ul>
+      {{/if}}
+    </div>
+
+    <footer class="loreframe-dock__footer" data-drop-zone="unstack">
+      <span>{{localize "LOREFRAME.Dock.DropHint"}}</span>
+    </footer>
+  </div>
+
+  <button type="button" class="loreframe-dock__handle" data-action="toggleDrawer"
+          aria-expanded="false" aria-label="{{localize "LOREFRAME.Dock.Title"}}"
+          data-tooltip="{{localize "LOREFRAME.Dock.Title"}}">
+    <i class="fa-solid fa-bookmark" aria-hidden="true"></i>
+    {{#if totalPins}}<span class="loreframe-dock__handle-count">{{totalPins}}</span>{{/if}}
+  </button>
+</div>

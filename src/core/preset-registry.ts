@@ -1,4 +1,4 @@
-import { isLinkItem } from "./links";
+import { isLinkItem } from "../utils/links";
 import type {
   GalleryItem,
   LoreframePresetDefinition,

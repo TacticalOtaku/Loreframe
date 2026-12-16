@@ -287,7 +287,8 @@ export class TemplateCatalog {
   }
 
   getUserTemplate(id: string): UserTemplate | undefined {
-    return this.listUserTemplates().find((template) => template.id === id);
+    const raw = this.#storedUserTemplates().find((entry) => storedId(entry) === id);
+    return raw ? (sanitizeUserTemplate(raw, this.#deps) ?? undefined) : undefined;
   }
 
   async createUserTemplate(input: UserTemplateInput): Promise<UserTemplate> {

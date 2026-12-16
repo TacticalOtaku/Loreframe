@@ -1,0 +1,95 @@
+<li class="loreframe-dock__entry loreframe-dock__item{{#if questView}} loreframe-dock__item--quest{{/if}}"
+    data-entry-id="{{id}}" data-entry-kind="item" data-uuid="{{uuid}}" data-status="{{status}}"
+    {{#unless fromFolder}}data-drop-item="{{id}}" draggable="true"{{/unless}}>
+  <div class="loreframe-dock__item-row">
+    <button type="button" class="loreframe-dock__item-link" data-action="openPinned"
+            {{#if (eq status "unavailable")}}disabled{{/if}}>
+      {{#if img}}
+      <img class="loreframe-dock__thumb" src="{{img}}" alt="" loading="lazy">
+      {{else}}
+      <i class="{{icon}} fa-fw loreframe-dock__type-icon" aria-hidden="true"></i>
+      {{/if}}
+      <span class="loreframe-dock__item-name">{{name}}</span>
+      {{#if hasQuests}}
+      <span class="loreframe-dock__quest-pill" aria-label="{{localize "LOREFRAME.Dock.Quests.Progress"}}">
+        {{questDone}}/{{questTotal}}
+      </span>
+      {{/if}}
+    </button>
+    <div class="loreframe-dock__row-actions">
+      {{#if hasQuests}}
+      <button type="button" class="loreframe-dock__mini-btn{{#if questView}} is-active{{/if}}"
+              data-action="toggleQuestMode" data-quest-view="{{#if questView}}true{{else}}false{{/if}}"
+              aria-pressed="{{#if questView}}true{{else}}false{{/if}}"
+              aria-label="{{localize "LOREFRAME.Dock.Quests.Toggle"}}"
+              data-tooltip="{{localize "LOREFRAME.Dock.Quests.Toggle"}}">
+        <i class="fa-solid fa-scroll fa-fw" aria-hidden="true"></i>
+      </button>
+      {{/if}}
+      {{#unless fromFolder}}
+        {{#if @root.isManualSort}}
+        <button type="button" class="loreframe-dock__mini-btn" data-action="moveUp"
+                aria-label="{{localize "LOREFRAME.Inspector.MoveUp"}}"
+                data-tooltip="{{localize "LOREFRAME.Inspector.MoveUp"}}">
+          <i class="fa-solid fa-arrow-up fa-fw" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="loreframe-dock__mini-btn" data-action="moveDown"
+                aria-label="{{localize "LOREFRAME.Inspector.MoveDown"}}"
+                data-tooltip="{{localize "LOREFRAME.Inspector.MoveDown"}}">
+          <i class="fa-solid fa-arrow-down fa-fw" aria-hidden="true"></i>
+        </button>
+        {{/if}}
+        {{#if inStack}}
+        <button type="button" class="loreframe-dock__mini-btn" data-action="unstackItem"
+                aria-label="{{localize "LOREFRAME.Dock.Unstack"}}"
+                data-tooltip="{{localize "LOREFRAME.Dock.Unstack"}}">
+          <i class="fa-solid fa-arrow-up-from-bracket fa-fw" aria-hidden="true"></i>
+        </button>
+        {{/if}}
+        <button type="button" class="loreframe-dock__mini-btn loreframe-dock__mini-btn--danger" data-action="removeEntry"
+                aria-label="{{localize "LOREFRAME.Dock.Unpin"}}"
+                data-tooltip="{{localize "LOREFRAME.Dock.Unpin"}}">
+          <i class="fa-solid fa-xmark fa-fw" aria-hidden="true"></i>
+        </button>
+      {{/unless}}
+    </div>
+  </div>
+
+  {{#if questView}}
+  <div class="loreframe-dock__quests">
+    {{#each quests}}
+    <section class="loreframe-quest" data-page-id="{{pageId}}" data-instance-id="{{instanceId}}"
+             data-journal-uuid="{{../uuid}}">
+      <header class="loreframe-quest__header">
+        <button type="button" class="loreframe-quest__title" data-action="openQuestPage">
+          <i class="fa-solid fa-khanda fa-fw" aria-hidden="true"></i>
+          <span>{{title}}</span>
+        </button>
+        <span class="loreframe-quest__ratio">{{done}}/{{total}}</span>
+      </header>
+      <div class="loreframe-quest__bar" aria-hidden="true">
+        <span class="loreframe-quest__fill" style="width: {{progressPercent}}%;"></span>
+      </div>
+      {{#if items.length}}
+      <ul class="loreframe-quest__objectives" role="list">
+        {{#each items}}
+        <li class="loreframe-quest__objective" data-done="{{#if checked}}true{{else}}false{{/if}}"
+            style="--lf-quest-depth: {{depth}};">
+          <button type="button" class="loreframe-quest__check" role="checkbox"
+                  aria-checked="{{#if checked}}true{{else}}false{{/if}}"
+                  aria-label="{{text}}"
+                  data-action="toggleObjective" data-item-index="{{index}}"
+                  {{#unless ../canEdit}}disabled aria-disabled="true"{{/unless}}>
+          </button>
+          <div class="loreframe-quest__text">{{{enrichedHtml}}}</div>
+        </li>
+        {{/each}}
+      </ul>
+      {{else}}
+      <p class="loreframe-quest__all-done">{{localize "LOREFRAME.Dock.Quests.AllDone"}}</p>
+      {{/if}}
+    </section>
+    {{/each}}
+  </div>
+  {{/if}}
+</li>

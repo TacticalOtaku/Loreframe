@@ -1,5 +1,5 @@
 import { logger } from "../utils/logger";
-import type { LoreframeNpcData, LoreframeSystemAdapter } from "./types";
+import type { LoreframeItemData, LoreframeNpcData, LoreframeSystemAdapter } from "./types";
 
 const ID_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 
@@ -32,17 +32,29 @@ export class IntegrationManager {
     this.#adapters.set(adapter.id, Object.freeze({ ...adapter, documentTypes: [...adapter.documentTypes] }));
   }
 
-  /** Whether an active adapter can turn documents of this type into NPC data. */
+  /** Whether an active adapter can turn documents of this type into Loreframe blocks. */
   handles(documentType: string): boolean {
-    return this.#active().some((a) => a.getNpcData && a.documentTypes.includes(documentType));
+    return this.#active().some((adapter) => {
+      if (!adapter.documentTypes.includes(documentType)) return false;
+      if (documentType === "Actor") return Boolean(adapter.getNpcData);
+      if (documentType === "Item") return Boolean(adapter.getItemData);
+      return Boolean(adapter.getNpcData || adapter.getItemData);
+    });
   }
 
   npcData(document: unknown): LoreframeNpcData | null {
+    return this.#readFromAdapters(document, (adapter) => adapter.getNpcData?.(document) ?? null);
+  }
+
+  itemData(document: unknown): LoreframeItemData | null {
+    return this.#readFromAdapters(document, (adapter) => adapter.getItemData?.(document) ?? null);
+  }
+
+  #readFromAdapters<T>(document: unknown, read: (adapter: LoreframeSystemAdapter) => T | null): T | null {
     for (const adapter of this.#active()) {
-      if (!adapter.getNpcData) continue;
       try {
         if (!adapter.canHandle(document)) continue;
-        const data = adapter.getNpcData(document);
+        const data = read(adapter);
         if (data) return data;
       } catch (error) {
         logger.error(`System adapter "${adapter.id}" failed`, error);

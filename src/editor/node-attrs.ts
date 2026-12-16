@@ -1,7 +1,7 @@
 /**
  * Compatibility boundary: reading HTML attributes from ProseMirror nodes.
  *
- * Foundry 14.367 has no public accessor for arbitrary element attributes on schema nodes. Its
+ * Foundry 14.371 has no public accessor for arbitrary element attributes on schema nodes. Its
  * AttributeCapture (common/prosemirror/schema/attribute-capture.mjs) stores every allowed attribute,
  * including `data-*`, in the node attr `_preserve`. This is the only module that knows that detail.
  */

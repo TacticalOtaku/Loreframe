@@ -1,4 +1,3 @@
-import { formatLink } from "../../core/links";
 import type {
   LinkItem,
   LoreframeTemplateDefinition,
@@ -11,6 +10,7 @@ import type {
 import {
   imageField,
   labelHeading,
+  linkList,
   paragraphs,
   PLACEHOLDER_IMAGE,
   secretRegion,
@@ -66,24 +66,7 @@ function links(values: TemplateValues, id: string, localize: Localize): readonly
 function linkSection(values: TemplateValues, id: string, localize: Localize): TreeElement[] {
   const items = links(values, id, localize);
   if (!items.length) return [];
-  return [
-    section(id, [
-      label(id, localize),
-      {
-        tag: "ul",
-        classes: ["loreframe-links"],
-        field: id,
-        children: items.map((item) => ({
-          tag: "li",
-          classes: ["loreframe-links__item"],
-          children: [
-            { tag: "p", classes: ["loreframe-links__link"], children: [formatLink(item)] },
-            ...(item.note ? [{ tag: "p", classes: ["loreframe-links__note"], children: [item.note] }] : []),
-          ],
-        })),
-      },
-    ]),
-  ];
+  return [section(id, [label(id, localize), linkList(id, items)])];
 }
 
 function lists(values: TemplateValues, localize: Localize): TreeElement[] {

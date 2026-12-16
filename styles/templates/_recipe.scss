@@ -1,0 +1,239 @@
+// Crafting recipe dossier (issue #16): image + title/description header, requirements & links, checks, notes, result.
+
+$placeholder: 'img[src$="assets/placeholders/image.svg"]';
+
+.loreframe-recipe {
+  --lf-recipe-gap: var(--lf-space-4);
+  --lf-recipe-image: 12rem;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--lf-recipe-gap);
+  font-size: var(--lf-text-body);
+
+  &--density-compact {
+    --lf-recipe-gap: var(--lf-space-3);
+    --lf-recipe-image: 9rem;
+  }
+}
+
+.loreframe-recipe__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: var(--lf-recipe-gap);
+
+  .loreframe-recipe--image-right & {
+    flex-direction: row-reverse;
+  }
+
+  .loreframe-recipe--image-top & {
+    flex-direction: column;
+  }
+}
+
+.loreframe-recipe__image {
+  position: relative;
+  flex: 1 1 var(--lf-recipe-image);
+  align-self: flex-start;
+  min-inline-size: 8.5rem;
+  max-inline-size: calc(var(--lf-recipe-image) * 1.35);
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border: var(--lf-divider) solid var(--lf-preset-frame);
+  border-radius: var(--lf-radius-sm);
+  background: var(--lf-surface);
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    border: none;
+    border-radius: inherit;
+    object-fit: cover;
+  }
+
+  > p {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+  }
+
+  &:has(#{$placeholder}) {
+    border-style: dashed;
+    background:
+      radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--lf-preset-accent) 12%, transparent), transparent 72%),
+      var(--lf-surface);
+
+    #{$placeholder} {
+      opacity: 0;
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      inline-size: 42%;
+      block-size: 42%;
+      background-color: var(--lf-preset-accent);
+      opacity: 0.45;
+      pointer-events: none;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' d='M9 3h6M10 3v4.5L5.2 16.4A2.5 2.5 0 0 0 7.4 20h9.2a2.5 2.5 0 0 0 2.2-3.6L14 7.5V3M6.3 14.5c2.6-.9 5 .9 7.6 0 1.3-.4 2.6-.4 3.8 0'/%3E%3C/svg%3E")
+        center / contain no-repeat;
+    }
+  }
+
+  .loreframe-recipe--image-top & {
+    flex: none;
+    align-self: auto;
+    min-inline-size: 0;
+    max-inline-size: none;
+    aspect-ratio: 16 / 7;
+
+    &:has(#{$placeholder})::after {
+      inline-size: 28%;
+      block-size: 56%;
+    }
+  }
+}
+
+.loreframe-recipe__head {
+  display: flex;
+  flex: 999 1 16rem;
+  align-self: stretch;
+  flex-direction: column;
+  gap: var(--lf-space-2);
+  min-inline-size: 0;
+
+  .loreframe-recipe--image-top & {
+    flex: none;
+  }
+}
+
+.loreframe-recipe__titlebar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--lf-space-1) var(--lf-space-2);
+  padding: var(--lf-space-2) var(--lf-space-3);
+  border: var(--lf-divider) solid var(--lf-preset-frame);
+  border-radius: var(--lf-radius-sm);
+  background: var(--lf-surface);
+}
+
+.loreframe-recipe__tag.loreframe-recipe__tag {
+  margin: 0;
+  color: var(--lf-preset-label);
+  font-size: var(--lf-text-meta);
+  font-weight: 700;
+  letter-spacing: var(--lf-tracking-meta);
+  text-transform: uppercase;
+
+  &::after {
+    content: ":";
+  }
+}
+
+.loreframe-recipe__title.loreframe-recipe__title {
+  flex: 1 1 10rem;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  color: var(--lf-text);
+  font-family: var(--lf-preset-name-font);
+  font-size: var(--lf-text-heading);
+  font-weight: 700;
+  line-height: 1.2;
+  text-transform: var(--lf-preset-name-case);
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+.loreframe-recipe__description {
+  flex: 1 1 auto;
+  padding: var(--lf-space-3);
+  border: var(--lf-divider) solid var(--lf-border);
+  border-radius: var(--lf-radius-sm);
+  background: var(--lf-surface);
+  line-height: var(--lf-leading);
+
+  > :first-child {
+    margin-block-start: 0;
+  }
+
+  > :last-child {
+    margin-block-end: 0;
+  }
+}
+
+.loreframe-recipe__label.loreframe-recipe__label {
+  margin: 0 0 var(--lf-space-2);
+  padding: 0;
+  border: none;
+  color: var(--lf-preset-label);
+  font-family: var(--lf-font-body);
+  font-size: var(--lf-text-meta);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: var(--lf-tracking-meta);
+  text-transform: uppercase;
+}
+
+.loreframe-recipe__section {
+  min-inline-size: 0;
+  padding: var(--lf-space-3);
+  border: var(--lf-divider) solid var(--lf-border);
+  border-radius: var(--lf-radius-sm);
+  background: var(--lf-surface);
+
+  &--secrets {
+    padding: 0;
+    border: none;
+    background: none;
+  }
+
+  &--result {
+    border-color: var(--lf-preset-frame);
+    border-inline-start: var(--lf-rule) solid var(--lf-preset-accent);
+    background: var(--lf-surface-raised);
+  }
+}
+
+.loreframe-recipe__requirements {
+  margin-block-start: var(--lf-space-2);
+  padding-block-start: var(--lf-space-2);
+  border-block-start: var(--lf-divider) solid var(--lf-border);
+
+  &:first-child,
+  .loreframe-recipe__label + & {
+    margin-block-start: 0;
+    padding-block-start: 0;
+    border-block-start: none;
+  }
+}
+
+.loreframe-recipe__text {
+  line-height: var(--lf-leading);
+
+  > :first-child {
+    margin-block-start: 0;
+  }
+
+  > :last-child {
+    margin-block-end: 0;
+  }
+
+  img {
+    display: inline-block;
+    max-inline-size: 6rem;
+    max-block-size: 6rem;
+    margin: var(--lf-space-1) var(--lf-space-2) var(--lf-space-1) 0;
+    border: var(--lf-divider) solid var(--lf-border);
+    border-radius: var(--lf-radius-sm);
+    vertical-align: middle;
+    object-fit: contain;
+  }
+}

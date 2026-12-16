@@ -4,6 +4,7 @@
  */
 import { cp, readFile, rm } from "node:fs/promises";
 import { existsSync } from "node:fs";
+import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 
 const MODULE_ID = "loreframe";
@@ -15,9 +16,22 @@ async function readManifestId(dir) {
   return JSON.parse(await readFile(manifest, "utf8")).id ?? null;
 }
 
-const dataRoot =
-  process.env.FOUNDRY_DATA ??
-  (process.env.LOCALAPPDATA ? join(process.env.LOCALAPPDATA, "FoundryVTT", "Data") : null);
+function defaultDataRoot() {
+  if (process.env.FOUNDRY_DATA) return process.env.FOUNDRY_DATA;
+  if (process.platform === "win32" && process.env.LOCALAPPDATA) {
+    return join(process.env.LOCALAPPDATA, "FoundryVTT", "Data");
+  }
+  if (process.platform === "darwin") {
+    return join(homedir(), "Library", "Application Support", "FoundryVTT", "Data");
+  }
+  if (process.platform === "linux") {
+    const xdgData = process.env.XDG_DATA_HOME || join(homedir(), ".local", "share");
+    return join(xdgData, "FoundryVTT", "Data");
+  }
+  return null;
+}
+
+const dataRoot = defaultDataRoot();
 if (!dataRoot || !existsSync(join(dataRoot, "modules"))) {
   console.error(`Foundry Data folder not found (${dataRoot}). Set FOUNDRY_DATA.`);
   process.exit(1);

@@ -1,18 +1,24 @@
 import { htmlToText, secretText } from "../html-text";
-import type { LoreframeNpcData, LoreframeSystemAdapter } from "../types";
+import type { LoreframeItemData, LoreframeNpcData, LoreframeSystemAdapter } from "../types";
 
 /**
- * dnd5e 5.3.3 adapter (spec §34, §35). The only code that knows dnd5e's Actor data model:
- * `system.details.{type, race, alignment, cr, ideal, bond, flaw, biography}` (NPCData / CharacterData) and, for
- * player characters, `details.{appearance, trait}` and class items. Everything is read defensively.
+ * dnd5e 6.1.2 adapter (spec §34, §35). The only code that knows dnd5e's Actor & Item data models:
+ * - Actor: `system.details.{type, race, alignment, cr, ideal, bond, flaw, biography}` (NPCData / CharacterData)
+ *   and, for player characters, `details.{appearance, trait}` and class items.
+ * - Item: `system.{type.label, rarity, price, weight, description.value, identified, unidentified}`.
+ * Everything is read defensively.
  */
 export interface Dnd5eAdapterDeps {
   /** `dnd5e.utils.formatCR`. */
   formatCR(cr: number): string;
   format(key: string, data: Record<string, string>): string;
+  itemRarityLabel?(key: string): string;
+  itemTypeLabel?(type: string): string;
+  currencyLabel?(denomination: string): string;
+  isGM?(): boolean;
 }
 
-const DEFAULT_PORTRAIT = /(^|\/)icons\/svg\/mystery-man\.svg$/;
+const DEFAULT_PORTRAIT = /(^|\/)icons\/svg\/(mystery-man|item-bag)\.svg$/;
 
 type Bag = Record<string, unknown>;
 
@@ -23,12 +29,20 @@ export function createDnd5eAdapter(deps: Dnd5eAdapterDeps): LoreframeSystemAdapt
   return {
     id: "dnd5e",
     systemId: "dnd5e",
-    documentTypes: ["Actor"],
+    documentTypes: ["Actor", "Item"],
     canHandle: (document) => {
       const doc = bag(document);
-      return doc.documentName === "Actor" && (doc.type === "npc" || doc.type === "character");
+      if (doc.documentName === "Actor") return doc.type === "npc" || doc.type === "character";
+      return doc.documentName === "Item";
     },
-    getNpcData: (document) => toNpcData(bag(document), deps),
+    getNpcData: (document) => {
+      const doc = bag(document);
+      return doc.documentName === "Actor" ? toNpcData(doc, deps) : null;
+    },
+    getItemData: (document) => {
+      const doc = bag(document);
+      return doc.documentName === "Item" ? toItemData(doc, deps) : null;
+    },
   };
 }
 
@@ -87,4 +101,49 @@ function classSummary(actor: Bag): string {
     })
     .filter(Boolean)
     .join(" / ");
+}
+
+function toItemData(item: Bag, deps: Dnd5eAdapterDeps): LoreframeItemData {
+  const system = bag(item.system);
+  const unidentified = bag(system.unidentified);
+  const hideIdentified = system.identified === false && deps.isGM?.() !== true;
+
+  const rawName = str(item.name);
+  const name = hideIdentified ? str(unidentified.name) || rawName : rawName;
+  const image = str(item.img);
+
+  const description = bag(system.description);
+  const descHtml = hideIdentified
+    ? str(unidentified.description) || str(description.value)
+    : str(description.value);
+
+  const typeLabel = str(bag(system.type).label);
+  const itemType = str(item.type);
+  const category = typeLabel || (itemType ? (deps.itemTypeLabel?.(itemType) ?? itemType) : "");
+
+  const rarityKey = str(system.rarity);
+  const rarity = rarityKey ? (deps.itemRarityLabel?.(rarityKey) ?? rarityKey) : "";
+
+  const priceBag = bag(system.price);
+  const priceValue = typeof priceBag.value === "number" && priceBag.value > 0 ? priceBag.value : null;
+  const denom = str(priceBag.denomination);
+  const price =
+    priceValue !== null ? `${priceValue}${denom ? ` ${deps.currencyLabel?.(denom) ?? denom}` : ""}` : "";
+
+  const weightBag = bag(system.weight);
+  const weightValue = typeof weightBag.value === "number" && weightBag.value > 0 ? weightBag.value : null;
+  const units = str(weightBag.units);
+  const weight = weightValue !== null ? `${weightValue}${units ? ` ${units}` : ""}` : "";
+
+  return {
+    uuid: str(item.uuid),
+    name,
+    image: DEFAULT_PORTRAIT.test(image) ? "" : image,
+    category,
+    rarity,
+    price,
+    weight,
+    summary: htmlToText(descHtml),
+    secrets: hideIdentified ? "" : secretText(descHtml),
+  };
 }

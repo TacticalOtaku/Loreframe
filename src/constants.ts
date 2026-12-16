@@ -9,6 +9,7 @@ export const SETTINGS = {
   recent: "recent",
   enableIntegrations: "enableIntegrations",
   userTemplates: "userTemplates",
+  bookmarks: "bookmarks",
 } as const;
 
 /** Data attributes that carry Loreframe semantics in Journal HTML (spec §10). */
