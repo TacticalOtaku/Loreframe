@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.1
+
+### Fixed
+
+- Unpinned sidebar pin buttons no longer reserve blank space on desktop when idle. They appear when you hover a row or focus it with the keyboard, giving long titles their full width and keeping ownership indicators aligned with the right edge (#17).
+- Pinned sidebar buttons stay at full opacity when hovering their row, and focusing a pin button with the keyboard shows it at full opacity.
+
 ## 0.4.0
 
 ### Added

@@ -2,7 +2,7 @@
   "id": "loreframe",
   "title": "Loreframe",
   "description": "Reusable visual blocks, layouts and RPG content templates for the Foundry VTT Journal editor.",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "authors": [
     {
       "name": "TacticalOtaku",
@@ -11,7 +11,7 @@
   ],
   "url": "https://github.com/TacticalOtaku/Loreframe",
   "manifest": "https://github.com/TacticalOtaku/Loreframe/releases/latest/download/module.json",
-  "download": "https://github.com/TacticalOtaku/Loreframe/releases/download/v0.4.0/loreframe-v0.4.0.zip",
+  "download": "https://github.com/TacticalOtaku/Loreframe/releases/download/v0.4.1/loreframe-v0.4.1.zip",
   "compatibility": {
     "minimum": "14",
     "verified": "14.371",
