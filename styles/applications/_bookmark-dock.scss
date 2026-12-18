@@ -637,14 +637,16 @@
 
 @media (hover: hover) and (pointer: fine) {
   .loreframe-dir-pin.loreframe-dir-pin:not([aria-pressed="true"]) {
-    opacity: 0;
+    display: none;
   }
 
-  .loreframe-pin-host:hover > .loreframe-dir-pin,
-  .loreframe-pin-host:focus-within > .loreframe-dir-pin {
+  .loreframe-pin-host:hover > .loreframe-dir-pin:not([aria-pressed="true"]),
+  .loreframe-pin-host:focus-within > .loreframe-dir-pin:not([aria-pressed="true"]) {
+    display: grid;
     opacity: 0.72;
 
-    &:hover {
+    &:hover,
+    &:focus-visible {
       opacity: 1;
     }
   }
